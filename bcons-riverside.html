@@ -57,6 +57,46 @@
   .geo-btns{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
   .geo-btns .btn{padding:10px 16px;font-size:.88rem}
   @media (max-width:900px){.geo{grid-template-columns:1fr;margin-top:40px}.geo-canvas{min-height:360px}.geo-btns{margin-left:0;width:100%}.geo-btns .btn{flex:1;justify-content:center}}
+  .plan-loan{background:linear-gradient(160deg,var(--navy),var(--navy-2));color:#fff;border-radius:16px;padding:16px 18px;margin:-6px 0 18px}
+  .plan-loan:empty{display:none}
+  .pl-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.8rem}
+  .pl-h span{letter-spacing:.08em;text-transform:uppercase;color:var(--gold-2);font-weight:600}
+  .pl-h b{font-size:1.1rem}
+  .pl-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 10px}
+  .pl-steps div{background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px}
+  .pl-steps small{display:block;font-size:.72rem;opacity:.7}
+  .pl-steps b{font-size:1rem;color:var(--gold-2)}
+  .pl-go{font-size:.86rem;font-weight:600;color:#fff;text-decoration:underline;text-underline-offset:3px}
+  .pa-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .pa-tabs button{text-align:left;padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:.92rem;cursor:pointer;color:var(--ink)}
+  .pa-tabs button span{display:block;font-size:.72rem;letter-spacing:.14em;color:var(--gold);margin-bottom:2px}
+  .pa-tabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .pa-tabs button.active span{color:var(--gold-2)}
+  #loan .calc-out{align-content:start;gap:12px}
+  .l-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .l-sum div{background:var(--bg);border-radius:12px;padding:10px 12px}
+  .l-sum small{display:block;font-size:.74rem;color:var(--muted);font-weight:500}
+  .l-sum b{color:var(--navy);font-size:1.05rem}
+  .phases{display:grid;gap:8px}
+  .ph{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:baseline;background:rgba(255,255,255,.07);border-left:4px solid var(--gold);border-radius:10px;padding:10px 14px}
+  .ph.p0{border-color:#1f8fb8}.ph.p1{border-color:#f0c977}.ph.p2{border-color:#d4a24c}
+  .ph small{grid-column:1/-1;opacity:.7;font-size:.76rem}
+  .ph b{font-family:var(--serif);font-size:1.5rem;color:var(--gold-2);white-space:nowrap}
+  .ph span{font-size:.82rem;opacity:.8}
+  .l-chart-wrap{position:relative;height:170px;margin-top:4px}
+  .l-chart-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+  .l-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.76rem;opacity:.8}
+  .l-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
+  .l-table{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+  .l-table summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--navy)}
+  .l-scroll{overflow-x:auto;max-height:420px;margin-bottom:12px}
+  .l-table table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:620px}
+  .l-table th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;padding:9px 10px;text-align:right}
+  .l-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+  .l-table th:first-child,.l-table td:first-child{text-align:center}
+  .l-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .note-s{font-size:.8rem;color:var(--muted);margin-top:12px}
+  @media (max-width:860px){.pa-tabs{grid-template-columns:1fr}.l-sum b{font-size:.9rem}.ph b{font-size:1.25rem}.l-actions .btn{flex:1 1 100%;justify-content:center;white-space:normal;text-align:center}}
 </style>
 <script src="assets/config.js?v=10"></script>
 </head>
@@ -269,28 +309,33 @@
       <img data-lb="plan" src="assets/img/plan-ce.jpg?v=8" alt="Mặt bằng căn C và E" loading="lazy">
       <div><span class="tag">29 căn</span><h3 style="font-size:2rem;margin-top:10px">Căn 1 phòng ngủ – Loại E</h3>
         <dl><div><dt>Diện tích tim tường</dt><dd>35,89 m²</dd></div><div><dt>Diện tích thông thủy</dt><dd>32,56 m²</dd></div><div><dt>Phòng ngủ / WC</dt><dd>1PN · 1WC</dd></div><div><dt>Giá tham khảo từ</dt><dd>≈ 1,73 tỷ</dd></div></dl>
+        <div class="plan-loan" data-area="36"></div>
         <p style="color:var(--muted)">Lựa chọn tốt cho người trẻ mua căn đầu tiên hoặc nhà đầu tư cho thuê.</p></div>
     </div>
     <div class="plan" id="pl-f">
       <img data-lb="plan" src="assets/img/plan-f.jpg?v=8" alt="Mặt bằng căn F" loading="lazy">
       <div><span class="tag">13 căn</span><h3 style="font-size:2rem;margin-top:10px">Căn 1 phòng ngủ – Loại F</h3>
-        <dl><div><dt>Diện tích tim tường</dt><dd>39,07 m²</dd></div><div><dt>Diện tích thông thủy</dt><dd>35,26 m²</dd></div><div><dt>Phòng ngủ / WC</dt><dd>1PN · 1WC</dd></div><div><dt>Vị trí</dt><dd>Tầng 5 – 17</dd></div></dl></div>
+        <dl><div><dt>Diện tích tim tường</dt><dd>39,07 m²</dd></div><div><dt>Diện tích thông thủy</dt><dd>35,26 m²</dd></div><div><dt>Phòng ngủ / WC</dt><dd>1PN · 1WC</dd></div><div><dt>Vị trí</dt><dd>Tầng 5 – 17</dd></div></dl>
+        <div class="plan-loan" data-area="39.07"></div></div>
     </div>
     <div class="plan" id="pl-c">
       <img data-lb="plan" src="assets/img/plan-c.jpg?v=8" alt="Mặt bằng căn C" loading="lazy">
       <div><span class="tag">48 căn</span><h3 style="font-size:2rem;margin-top:10px">Căn 2 phòng ngủ – Loại C</h3>
         <dl><div><dt>Diện tích tim tường</dt><dd>64,38 m²</dd></div><div><dt>Diện tích thông thủy</dt><dd>59,76 m²</dd></div><div><dt>Phòng ngủ / WC</dt><dd>2PN · 2WC</dd></div><div><dt>Vị trí</dt><dd>Tầng 5 – 17</dd></div></dl>
+        <div class="plan-loan" data-area="64.38"></div>
         <p style="color:var(--muted)">Loại căn nhiều nhất dự án — phù hợp gia đình trẻ 3–4 người.</p></div>
     </div>
     <div class="plan" id="pl-c1">
       <img data-lb="plan" src="assets/img/plan-c1.jpg?v=8" alt="Mặt bằng căn C1" loading="lazy">
       <div><span class="tag">16 căn</span><h3 style="font-size:2rem;margin-top:10px">Căn 2 phòng ngủ – Loại C1</h3>
-        <dl><div><dt>Diện tích tim tường</dt><dd>63,80 m²</dd></div><div><dt>Diện tích thông thủy</dt><dd>59,29 m²</dd></div><div><dt>Phòng ngủ / WC</dt><dd>2PN · 2WC</dd></div><div><dt>Vị trí</dt><dd>Tầng 5 – 17</dd></div></dl></div>
+        <dl><div><dt>Diện tích tim tường</dt><dd>63,80 m²</dd></div><div><dt>Diện tích thông thủy</dt><dd>59,29 m²</dd></div><div><dt>Phòng ngủ / WC</dt><dd>2PN · 2WC</dd></div><div><dt>Vị trí</dt><dd>Tầng 5 – 17</dd></div></dl>
+        <div class="plan-loan" data-area="63.8"></div></div>
     </div>
     <div class="plan" id="pl-a">
       <img data-lb="plan" src="assets/img/plan-a.jpg?v=8" alt="Mặt bằng căn A" loading="lazy">
       <div><span class="tag">30 căn</span><h3 style="font-size:2rem;margin-top:10px">Căn 3 phòng ngủ – Loại A</h3>
         <dl><div><dt>Diện tích tim tường</dt><dd>73,87 m²</dd></div><div><dt>Diện tích thông thủy</dt><dd>66,99 m²</dd></div><div><dt>Phòng ngủ / WC</dt><dd>3PN · 2WC</dd></div><div><dt>Vị trí</dt><dd>Tầng 5 – 17</dd></div></dl>
+        <div class="plan-loan" data-area="73.87"></div>
         <p style="color:var(--muted)">Rộng rãi cho gia đình đa thế hệ, 3 phòng ngủ riêng biệt.</p></div>
     </div>
     <div class="plan" id="pl-floor">
@@ -332,33 +377,54 @@
 <!-- CALCULATOR -->
 <section class="section" id="tinh-vay">
   <div class="container">
-    <span class="eyebrow">Công cụ</span>
-    <h2 class="reveal">Tính nhanh khoản vay</h2>
-    <p class="lead reveal d1" style="margin-bottom:30px">Số liệu tạm tính để tham khảo. Giá chính xác theo bảng giá từng căn — liên hệ để nhận.</p>
-    <div class="calc reveal" id="calc">
-      <div class="calc-in">
-        <label>Loại căn
-          <select id="c-type">
-            <option value="36">1PN · Loại E · 36 m²</option>
-            <option value="39.07">1PN · Loại F · 39,07 m²</option>
-            <option value="63.8">2PN · Loại C1 · 63,8 m²</option>
-            <option value="64.38" selected>2PN · Loại C · 64,38 m²</option>
-            <option value="73.87">3PN · Loại A/B · 73,87 m²</option>
-          </select>
-        </label>
-        <label><span>Đơn giá <output id="o-ppm"></output></span><input id="c-ppm" type="range" min="45" max="60" step="0.5" value="48"></label>
-        <label><span>Tỷ lệ vay <output id="o-loan"></output></span><input id="c-loan" type="range" min="0" max="50" step="5" value="50"></label>
-        <label><span>Thời gian vay <output id="o-years"></output></span><input id="c-years" type="range" min="5" max="25" step="1" value="20"></label>
-        <label><span>Lãi suất <output id="o-rate"></output></span><input id="c-rate" type="range" min="5" max="12" step="0.1" value="6.9"></label>
+    <span class="eyebrow">Bảng tính ngân hàng dự kiến</span>
+    <h2 class="reveal">Vay bao nhiêu, mỗi tháng trả bao nhiêu?</h2>
+    <p class="lead reveal d1" style="margin-bottom:26px">Tính theo đúng 2 chính sách vay của Bcons Riverside. Lãi tính trên dư nợ giảm dần; lãi suất sau ưu đãi là dự kiến, thực tế theo ngân hàng.</p>
+    <div class="loan reveal" id="loan">
+      <div class="pa-tabs">
+        <button class="active" data-pa="pa2" type="button"><span>PA 02</span>CĐT hỗ trợ lãi 18 tháng · ân hạn gốc 36 tháng</button>
+        <button data-pa="pa3" type="button"><span>PA 03</span>Lãi cố định 6,9% trong 2 năm</button>
       </div>
-      <div class="calc-out">
-        <div class="row"><span>Giá căn tạm tính</span><b id="r-price"></b></div>
-        <div class="row"><span>Đợt đầu 5% để ký</span><b id="r-first"></b></div>
-        <div class="row"><span>Vốn tự có</span><b id="r-own"></b></div>
-        <div class="row"><span>Khoản vay ngân hàng</span><b id="r-loan"></b></div>
-        <div><small>Trả góp mỗi tháng (gốc + lãi)</small><div class="big" id="r-pmt"></div><small>Chưa tính hỗ trợ lãi suất / ân hạn nợ gốc của CĐT.</small></div>
-        <a href="#lien-he" class="btn btn-gold" style="justify-self:start">Nhận phương án tài chính chi tiết</a>
+      <div class="calc">
+        <div class="calc-in">
+          <label>Loại căn
+            <select id="l-type">
+              <option value="36">1PN · Loại E · 36 m²</option>
+              <option value="39.07">1PN · Loại F · 39,07 m²</option>
+              <option value="63.8">2PN · Loại C1 · 63,8 m²</option>
+              <option value="64.38" selected>2PN · Loại C · 64,38 m²</option>
+              <option value="73.87">3PN · Loại A · 73,87 m²</option>
+            </select>
+          </label>
+          <label><span>Đơn giá <output id="lo-ppm"></output></span><input id="l-ppm" type="range" min="45" max="60" step="0.5" value="48"></label>
+          <label><span>Tỷ lệ vay <output id="lo-pct"></output></span><input id="l-pct" type="range" min="0" max="50" step="5" value="50"></label>
+          <label><span>Thời gian vay <output id="lo-years"></output></span><input id="l-years" type="range" min="5" max="25" step="1" value="25"></label>
+          <label><span>Lãi suất thả nổi dự kiến <output id="lo-rate"></output></span><input id="l-rate" type="range" min="8" max="15" step="0.1" value="12.5"></label>
+          <div class="l-sum">
+            <div><small>Giá căn tạm tính</small><b id="lr-price"></b></div>
+            <div><small>Vốn tự có</small><b id="lr-own"></b></div>
+            <div><small>Khoản vay</small><b id="lr-loan"></b></div>
+          </div>
+        </div>
+        <div class="calc-out">
+          <small style="opacity:.75">Số tiền khách trả mỗi tháng theo từng giai đoạn</small>
+          <div class="phases" id="l-phases"></div>
+          <div class="l-chart-wrap"><canvas id="l-chart" role="img" aria-label="Biểu đồ số tiền trả hàng tháng"></canvas></div>
+          <div class="l-legend" id="l-legend"><i style="background:#1f8fb8"></i>CĐT trả lãi thay <i style="background:#f0c977"></i>Khách trả lãi <i style="background:#d4a24c"></i>Gốc + lãi</div>
+          <div class="row" id="lr-sup-row"><span>Tổng lãi CĐT trả thay</span><b id="lr-sup" style="color:#7fd3f0"></b></div>
+          <div class="row"><span>Tổng lãi khách trả cả kỳ</span><b id="lr-int"></b></div>
+          <div class="row" style="border:0"><span>Tổng gốc + lãi</span><b id="lr-total"></b></div>
+        </div>
       </div>
+      <details class="l-table">
+        <summary>Xem lịch trả nợ theo từng năm</summary>
+        <div class="l-scroll"><table id="l-table"><thead><tr><th>Năm</th><th>Gốc trả</th><th>Lãi khách trả</th><th>CĐT hỗ trợ</th><th>Tổng khách trả</th><th>Dư nợ cuối năm</th></tr></thead><tbody></tbody></table></div>
+      </details>
+      <div class="l-actions">
+        <a class="btn btn-dark" href="assets/files/Bcons_Riverside_Bang_Tinh_Vay.xlsx" download>⬇ Tải bảng tính Excel (mẫu vay 1 tỷ)</a>
+        <a href="#lien-he" class="btn btn-gold">Nhận phương án tài chính cho căn của anh/chị</a>
+      </div>
+      <p class="note-s">Số liệu tham khảo, không phải cam kết cho vay. Lãi suất, thời gian ân hạn và hạn mức theo thẩm định thực tế của ngân hàng và chính sách CĐT tại thời điểm ký.</p>
     </div>
   </div>
 </section>
@@ -443,6 +509,7 @@
 </div>
 
 <script src="assets/main.js?v=5"></script>
+<script src="assets/loan-plan.js?v=1"></script>
 <script src="assets/geo-canvas.js?v=3"></script>
 </body>
 </html>
