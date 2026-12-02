@@ -96,6 +96,28 @@
   .l-table th:first-child,.l-table td:first-child{text-align:center}
   .l-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
   .note-s{font-size:.8rem;color:var(--muted);margin-top:12px}
+  .l-pro{border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;background:#fffaf0;display:grid;gap:8px}
+  .l-pro.on{border-style:solid;background:#fff}
+  .l-pro-head{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--navy)}
+  .l-lock{font-size:.74rem;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(212,162,76,.18);color:#9a6b17}
+  .l-pro.on .l-lock{background:rgba(31,143,184,.14);color:#136b8c}
+  .l-pro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .l-pro-grid label{font-size:.8rem;font-weight:600;gap:6px}
+  .l-pro input,.l-gate input,.l-gate select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink);min-width:0}
+  .l-pro input:disabled{background:#f1ede4;cursor:not-allowed}
+  .l-pro small{font-size:.76rem;color:var(--muted);font-weight:500}
+  .l-gate{margin-top:16px;display:grid;grid-template-columns:1fr 1.15fr;gap:22px;align-items:center;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #ecd9b0;border-radius:var(--radius);padding:24px}
+  .l-gate h3{font-size:1.45rem;margin:.35em 0 .3em;color:var(--navy)}
+  .l-gate p{color:var(--muted);font-size:.92rem}
+  .l-gate-f{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .l-gate-f select,.l-gate-f .btn,.l-gate-f .l-err{grid-column:1/-1}
+  .l-gate-f .btn{justify-content:center}
+  .l-gate .hp{position:absolute;left:-9999px;width:1px}
+  .l-gate input.bad,.l-gate select.bad{border-color:#c0392b;background:#fff5f4}
+  .l-err{color:#c0392b;font-size:.85rem;min-height:1em}
+  .l-actions[hidden],.l-gate[hidden]{display:none}
+  .l-ok{flex:1 1 100%;color:#136b8c;font-weight:600;font-size:.92rem}
+  @media (max-width:860px){.l-gate{grid-template-columns:1fr;padding:18px}.l-gate-f{grid-template-columns:1fr}.l-pro-grid{grid-template-columns:1fr 1fr}}
   @media (max-width:860px){.pa-tabs{grid-template-columns:1fr}.l-sum b{font-size:.9rem}.ph b{font-size:1.25rem}.l-actions .btn{flex:1 1 100%;justify-content:center;white-space:normal;text-align:center}}
 </style>
 <script src="assets/config.js?v=10"></script>
@@ -396,6 +418,14 @@
               <option value="73.87">3PN · Loại A · 73,87 m²</option>
             </select>
           </label>
+          <div class="l-pro" id="l-pro">
+            <div class="l-pro-head"><b>Nhập trực tiếp</b><span class="l-lock" id="l-lockbadge">🔒 Đang khóa</span></div>
+            <div class="l-pro-grid">
+              <label>Diện tích (m²)<input id="l-area" type="number" inputmode="decimal" min="20" max="200" step="0.01" placeholder="VD: 64,38" disabled></label>
+              <label>Số tiền vay (triệu đồng)<input id="l-amount" type="number" inputmode="numeric" min="50" max="20000" step="10" placeholder="VD: 1500 = 1,5 tỷ" disabled></label>
+            </div>
+            <small id="l-pro-hint">Để lại họ tên, SĐT và loại căn ở ô bên dưới để mở khóa.</small>
+          </div>
           <label><span>Đơn giá <output id="lo-ppm"></output></span><input id="l-ppm" type="range" min="45" max="60" step="0.5" value="48"></label>
           <label><span>Tỷ lệ vay <output id="lo-pct"></output></span><input id="l-pct" type="range" min="0" max="50" step="5" value="50"></label>
           <label><span>Thời gian vay <output id="lo-years"></output></span><input id="l-years" type="range" min="5" max="25" step="1" value="25"></label>
@@ -420,8 +450,32 @@
         <summary>Xem lịch trả nợ theo từng năm</summary>
         <div class="l-scroll"><table id="l-table"><thead><tr><th>Năm</th><th>Gốc trả</th><th>Lãi khách trả</th><th>CĐT hỗ trợ</th><th>Tổng khách trả</th><th>Dư nợ cuối năm</th></tr></thead><tbody></tbody></table></div>
       </details>
-      <div class="l-actions">
-        <a class="btn btn-dark" href="assets/files/Bcons_Riverside_Bang_Tinh_Vay.xlsx" download>⬇ Tải bảng tính Excel (mẫu vay 1 tỷ)</a>
+      <form class="l-gate" id="l-gate" novalidate>
+        <div class="l-gate-txt">
+          <span class="eyebrow">🔒 Mở khóa bảng tính chi tiết</span>
+          <h3>Nhập số tiền vay, diện tích riêng &amp; tải file Excel</h3>
+          <p>Để lại thông tin, <b data-agent="name"></b> gửi kèm bảng giá và phương án vay cho đúng căn anh/chị quan tâm.</p>
+        </div>
+        <div class="l-gate-f">
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input type="text" name="name" placeholder="Họ và tên *" autocomplete="name" required>
+          <input type="tel" name="phone" placeholder="Số điện thoại *" autocomplete="tel" inputmode="tel" required>
+          <select name="unit" required>
+            <option value="">Loại căn quan tâm *</option>
+            <option value="1PN · Loại E" data-area="36">1PN · Loại E · 36 m²</option>
+            <option value="1PN · Loại F" data-area="39.07">1PN · Loại F · 39,07 m²</option>
+            <option value="2PN · Loại C1" data-area="63.8">2PN · Loại C1 · 63,8 m²</option>
+            <option value="2PN · Loại C" data-area="64.38">2PN · Loại C · 64,38 m²</option>
+            <option value="3PN · Loại A" data-area="73.87">3PN · Loại A · 73,87 m²</option>
+            <option value="Chưa chọn - cần tư vấn">Chưa chọn, cần tư vấn</option>
+          </select>
+          <button class="btn btn-gold" type="submit">Mở khóa &amp; nhận bảng tính →</button>
+          <div class="l-err" id="l-err" role="alert"></div>
+        </div>
+      </form>
+      <div class="l-actions" id="l-unlocked" hidden>
+        <span class="l-ok">✓ Đã mở khóa — nhập diện tích, số tiền vay ở bảng phía trên.</span>
+        <a class="btn btn-dark" id="l-dl" download>⬇ Tải bảng tính Excel</a>
         <a href="#lien-he" class="btn btn-gold">Nhận phương án tài chính cho căn của anh/chị</a>
       </div>
       <p class="note-s">Số liệu tham khảo, không phải cam kết cho vay. Lãi suất, thời gian ân hạn và hạn mức theo thẩm định thực tế của ngân hàng và chính sách CĐT tại thời điểm ký.</p>
@@ -509,7 +563,7 @@
 </div>
 
 <script src="assets/main.js?v=5"></script>
-<script src="assets/loan-plan.js?v=1"></script>
+<script src="assets/loan-plan.js?v=2"></script>
 <script src="assets/geo-canvas.js?v=3"></script>
 </body>
 </html>
