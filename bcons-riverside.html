@@ -87,25 +87,10 @@
   .l-chart-wrap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
   .l-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.76rem;opacity:.8}
   .l-legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:6px}
-  .l-table{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 16px}
-  .l-table summary{cursor:pointer;font-weight:600;padding:12px 0;color:var(--navy)}
   .l-scroll{overflow-x:auto;max-height:420px;margin-bottom:12px}
-  .l-table table{width:100%;border-collapse:collapse;font-size:.86rem;min-width:620px}
-  .l-table th{position:sticky;top:0;background:var(--navy);color:#fff;font-weight:600;padding:9px 10px;text-align:right}
-  .l-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
-  .l-table th:first-child,.l-table td:first-child{text-align:center}
   .l-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
   .note-s{font-size:.8rem;color:var(--muted);margin-top:12px}
-  .l-pro{border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;background:#fffaf0;display:grid;gap:8px}
-  .l-pro.on{border-style:solid;background:#fff}
-  .l-pro-head{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--navy)}
   .l-lock{font-size:.74rem;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(212,162,76,.18);color:#9a6b17}
-  .l-pro.on .l-lock{background:rgba(31,143,184,.14);color:#136b8c}
-  .l-pro-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .l-pro-grid label{font-size:.8rem;font-weight:600;gap:6px}
-  .l-pro input,.l-gate input,.l-gate select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:.95rem;background:#fff;color:var(--ink);min-width:0}
-  .l-pro input:disabled{background:#f1ede4;cursor:not-allowed}
-  .l-pro small{font-size:.76rem;color:var(--muted);font-weight:500}
   .l-gate{margin-top:16px;display:grid;grid-template-columns:1fr 1.15fr;gap:22px;align-items:center;background:linear-gradient(135deg,#fff7e6,#fff);border:1px solid #ecd9b0;border-radius:var(--radius);padding:24px}
   .l-gate h3{font-size:1.45rem;margin:.35em 0 .3em;color:var(--navy)}
   .l-gate p{color:var(--muted);font-size:.92rem}
@@ -115,10 +100,55 @@
   .l-gate .hp{position:absolute;left:-9999px;width:1px}
   .l-gate input.bad,.l-gate select.bad{border-color:#c0392b;background:#fff5f4}
   .l-err{color:#c0392b;font-size:.85rem;min-height:1em}
-  .l-actions[hidden],.l-gate[hidden]{display:none}
-  .l-ok{flex:1 1 100%;color:#136b8c;font-weight:600;font-size:.92rem}
-  @media (max-width:860px){.l-gate{grid-template-columns:1fr;padding:18px}.l-gate-f{grid-template-columns:1fr}.l-pro-grid{grid-template-columns:1fr 1fr}}
+  @media (max-width:860px){.l-gate{grid-template-columns:1fr;padding:18px}.l-gate-f{grid-template-columns:1fr}}
   @media (max-width:860px){.pa-tabs{grid-template-columns:1fr}.l-sum b{font-size:.9rem}.ph b{font-size:1.25rem}.l-actions .btn{flex:1 1 100%;justify-content:center;white-space:normal;text-align:center}}
+  .l-gate[hidden]{display:none}
+  .xl-wrap{margin-top:34px}
+  .xl-intro h3{font-size:1.6rem;margin:.3em 0 .25em;color:var(--navy)}
+  .xl-intro p{color:var(--muted);max-width:760px}
+  .xl-wrap .l-gate{margin:18px 0 14px}
+  .l-gate-txt b{color:var(--navy);font-size:1.05rem}
+  .l-gate-txt p{margin-top:6px}
+  .l-ok{background:#e8f5fb;border:1px solid #bfe3f2;border-radius:12px;padding:12px 16px;margin:16px 0 14px}
+  .l-ok[hidden]{display:none}
+  .xl{border:1px solid #c9d3cc;border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .xl-bar{display:flex;align-items:center;gap:10px;background:#217346;color:#fff;padding:9px 14px;font-weight:600;font-size:.9rem}
+  .xl-bar small{margin-left:auto;opacity:.8;font-weight:500;font-size:.75rem}
+  .xl-logo{display:grid;place-items:center;width:24px;height:24px;border-radius:5px;background:#fff;color:#217346;font-weight:800;font-size:.85rem}
+  .xl-sheet{max-height:640px;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff}
+  .xl-sheet[hidden]{display:none}
+  .xl-t{border-collapse:separate;border-spacing:0;font:13px/1.35 Calibri,"Segoe UI","Be Vietnam Pro",Arial,sans-serif;color:#111;min-width:100%}
+  .xl-t td,.xl-t th{border-right:1px solid #e1e4e2;border-bottom:1px solid #e1e4e2;padding:4px 8px;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+  .xl-t .xl-cols th{position:sticky;top:0;z-index:3;background:#f1f3f2;color:#555;font-weight:500;text-align:center;min-width:92px;padding:3px 8px}
+  .xl-t th.rn{position:sticky;left:0;z-index:2;background:#f1f3f2;color:#666;font-weight:500;text-align:center;min-width:38px;width:38px}
+  .xl-t .xl-cols th.rn{z-index:4}
+  .xl-t td.ti{text-align:left;font-weight:700;font-size:15px;color:#1f4e78}
+  .xl-t td.no{text-align:left;font-style:italic;color:#666;white-space:normal}
+  .xl-t td.sec{text-align:left;font-weight:700;color:#1f4e78;background:#ddebf7}
+  .xl-t td.lbl{text-align:left}
+  .xl-t td.nt{text-align:left;color:#666;font-style:italic}
+  .xl-t td.v{font-weight:700;color:#1f4e78}
+  .xl-t td.in{background:#ffff00;padding:0;position:relative}
+  .xl-t td.in input{width:100%;min-width:130px;border:0;background:transparent;font:700 13px Calibri,"Segoe UI",Arial,sans-serif;color:#0000ff;text-align:right;padding:5px 8px;outline:none}
+  .xl-t td.in input:focus{box-shadow:inset 0 0 0 2px #217346}
+  .xl-t td.lockable input:disabled{color:#7a7a00;cursor:not-allowed;padding-left:26px}
+  .xl-t td.lockable{cursor:pointer}
+  .xl-t .lk{position:absolute;left:6px;top:50%;transform:translateY(-50%);font-size:12px}
+  .xl.open .lk{display:none}
+  .xl.open td.lockable{cursor:auto}
+  .xl-t td.hd{background:#1f4e78;color:#fff;font-weight:700;text-align:center;white-space:normal;min-width:92px}
+  .xl-t tr.z td{background:#f3f9ef}
+  .xl-t td.c{text-align:center}
+  .xl-t td.b{font-weight:700}
+  .xl-t td.ph{text-align:left}
+  .xl-t td.ph.p0{color:#1f6f99}.xl-t td.ph.p1{color:#9a6b17}.xl-t td.ph.p2{color:#333}
+  .xl-t tr.tot td{background:#e2efda;font-weight:700;border-top:2px solid #1f4e78}
+  .xl-t td.neg{color:#c00000}.xl-t td.pos{color:#1f6f2a}
+  .xl-tabs{display:flex;gap:2px;background:#f1f3f2;border-top:1px solid #c9d3cc;padding:0 8px;overflow-x:auto}
+  .xl-tabs button{border:0;background:transparent;padding:8px 14px;font:600 12.5px "Segoe UI",Arial,sans-serif;color:#444;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent}
+  .xl-tabs button.on{background:#fff;color:#217346;border-bottom-color:#217346}
+  .xl-hint{display:none;font-size:.78rem;color:var(--muted);margin:8px 2px 0}
+  @media (max-width:860px){.xl-sheet{max-height:520px}.xl-intro h3{font-size:1.3rem}.xl-t{font-size:12px}.xl-t .xl-cols th{min-width:58px}.xl-t td.hd{min-width:84px}.xl-t td.in input{min-width:112px;font-size:12px}.xl-hint{display:block}.xl-bar small{display:none}}
 </style>
 <script src="assets/config.js?v=10"></script>
 </head>
@@ -418,14 +448,6 @@
               <option value="73.87">3PN · Loại A · 73,87 m²</option>
             </select>
           </label>
-          <div class="l-pro" id="l-pro">
-            <div class="l-pro-head"><b>Nhập trực tiếp</b><span class="l-lock" id="l-lockbadge">🔒 Đang khóa</span></div>
-            <div class="l-pro-grid">
-              <label>Diện tích (m²)<input id="l-area" type="number" inputmode="decimal" min="20" max="200" step="0.01" placeholder="VD: 64,38" disabled></label>
-              <label>Số tiền vay (triệu đồng)<input id="l-amount" type="number" inputmode="numeric" min="50" max="20000" step="10" placeholder="VD: 1500 = 1,5 tỷ" disabled></label>
-            </div>
-            <small id="l-pro-hint">Để lại họ tên, SĐT và loại căn ở ô bên dưới để mở khóa.</small>
-          </div>
           <label><span>Đơn giá <output id="lo-ppm"></output></span><input id="l-ppm" type="range" min="45" max="60" step="0.5" value="48"></label>
           <label><span>Tỷ lệ vay <output id="lo-pct"></output></span><input id="l-pct" type="range" min="0" max="50" step="5" value="50"></label>
           <label><span>Thời gian vay <output id="lo-years"></output></span><input id="l-years" type="range" min="5" max="25" step="1" value="25"></label>
@@ -446,36 +468,52 @@
           <div class="row" style="border:0"><span>Tổng gốc + lãi</span><b id="lr-total"></b></div>
         </div>
       </div>
-      <details class="l-table">
-        <summary>Xem lịch trả nợ theo từng năm</summary>
-        <div class="l-scroll"><table id="l-table"><thead><tr><th>Năm</th><th>Gốc trả</th><th>Lãi khách trả</th><th>CĐT hỗ trợ</th><th>Tổng khách trả</th><th>Dư nợ cuối năm</th></tr></thead><tbody></tbody></table></div>
-      </details>
-      <form class="l-gate" id="l-gate" novalidate>
-        <div class="l-gate-txt">
-          <span class="eyebrow">🔒 Mở khóa bảng tính chi tiết</span>
-          <h3>Nhập số tiền vay, diện tích riêng &amp; tải file Excel</h3>
-          <p>Để lại thông tin, <b data-agent="name"></b> gửi kèm bảng giá và phương án vay cho đúng căn anh/chị quan tâm.</p>
+      <!-- BẢNG TÍNH EXCEL TRÊN WEB -->
+      <div class="xl-wrap" id="bang-tinh">
+        <div class="xl-intro">
+          <span class="eyebrow">Bảng tính Excel chi tiết</span>
+          <h3>Lịch trả nợ từng tháng, đủ 3 sheet như file Excel</h3>
+          <p>Ô nền vàng chữ xanh là thông số nhập, sửa ô nào toàn bảng tự tính lại. Ô <b>Số tiền vay</b> chỉ mở khi anh/chị để lại thông tin.</p>
         </div>
-        <div class="l-gate-f">
-          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <input type="text" name="name" placeholder="Họ và tên *" autocomplete="name" required>
-          <input type="tel" name="phone" placeholder="Số điện thoại *" autocomplete="tel" inputmode="tel" required>
-          <select name="unit" required>
-            <option value="">Loại căn quan tâm *</option>
-            <option value="1PN · Loại E" data-area="36">1PN · Loại E · 36 m²</option>
-            <option value="1PN · Loại F" data-area="39.07">1PN · Loại F · 39,07 m²</option>
-            <option value="2PN · Loại C1" data-area="63.8">2PN · Loại C1 · 63,8 m²</option>
-            <option value="2PN · Loại C" data-area="64.38">2PN · Loại C · 64,38 m²</option>
-            <option value="3PN · Loại A" data-area="73.87">3PN · Loại A · 73,87 m²</option>
-            <option value="Chưa chọn - cần tư vấn">Chưa chọn, cần tư vấn</option>
-          </select>
-          <button class="btn btn-gold" type="submit">Mở khóa &amp; nhận bảng tính →</button>
-          <div class="l-err" id="l-err" role="alert"></div>
+
+        <form class="l-gate" id="l-gate" novalidate>
+          <div class="l-gate-txt">
+            <b>🔒 Mở khóa ô "Số tiền vay"</b>
+            <p>Nhập khoản vay của riêng anh/chị. <b data-agent="name"></b> gửi kèm bảng giá và phương án vay đúng căn quan tâm.</p>
+          </div>
+          <div class="l-gate-f">
+            <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <input type="text" name="name" placeholder="Họ và tên *" autocomplete="name" required>
+            <input type="tel" name="phone" placeholder="Số điện thoại *" autocomplete="tel" inputmode="tel" required>
+            <select name="unit" required>
+              <option value="">Loại căn quan tâm *</option>
+              <option value="1PN · Loại E">1PN · Loại E · 36 m²</option>
+              <option value="1PN · Loại F">1PN · Loại F · 39,07 m²</option>
+              <option value="2PN · Loại C1">2PN · Loại C1 · 63,8 m²</option>
+              <option value="2PN · Loại C">2PN · Loại C · 64,38 m²</option>
+              <option value="3PN · Loại A">3PN · Loại A · 73,87 m²</option>
+              <option value="Chưa chọn - cần tư vấn">Chưa chọn, cần tư vấn</option>
+            </select>
+            <button class="btn btn-gold" type="submit">Mở khóa ô số tiền vay →</button>
+            <div class="l-err" id="l-err" role="alert"></div>
+          </div>
+        </form>
+        <div class="l-ok" id="l-ok" hidden>✓ Đã mở khóa — anh/chị nhập số tiền vay vào ô vàng trong bảng bên dưới.</div>
+
+        <div class="xl" id="xl">
+          <div class="xl-bar"><span class="xl-logo">X</span><span>Bcons_Riverside_Bang_Tinh_Vay</span><small>Chỉ xem trên web</small></div>
+          <div class="xl-sheet" id="xl-s1"></div>
+          <div class="xl-sheet" id="xl-s2" hidden></div>
+          <div class="xl-sheet" id="xl-s3" hidden></div>
+          <div class="xl-tabs" role="tablist">
+            <button type="button" class="on" data-sh="1">Bcons Riverside</button>
+            <button type="button" data-sh="2">Vay cố định 6,9%</button>
+            <button type="button" data-sh="3">So sánh theo năm</button>
+          </div>
         </div>
-      </form>
-      <div class="l-actions" id="l-unlocked" hidden>
-        <span class="l-ok">✓ Đã mở khóa — nhập diện tích, số tiền vay ở bảng phía trên.</span>
-        <a class="btn btn-dark" id="l-dl" download>⬇ Tải bảng tính Excel</a>
+        <p class="xl-hint">↔ Vuốt ngang trong bảng để xem đủ các cột, vuốt dọc để xem từng tháng.</p>
+      </div>
+      <div class="l-actions">
         <a href="#lien-he" class="btn btn-gold">Nhận phương án tài chính cho căn của anh/chị</a>
       </div>
       <p class="note-s">Số liệu tham khảo, không phải cam kết cho vay. Lãi suất, thời gian ân hạn và hạn mức theo thẩm định thực tế của ngân hàng và chính sách CĐT tại thời điểm ký.</p>
@@ -563,7 +601,8 @@
 </div>
 
 <script src="assets/main.js?v=5"></script>
-<script src="assets/loan-plan.js?v=2"></script>
+<script src="assets/loan-plan.js?v=3"></script>
+<script src="assets/excel-sheet.js?v=1"></script>
 <script src="assets/geo-canvas.js?v=3"></script>
 </body>
 </html>

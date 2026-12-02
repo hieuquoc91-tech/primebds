@@ -7,8 +7,7 @@
   var box=document.getElementById('loan'); if(!box) return;
   var $=function(s){return box.querySelector(s);};
   var SUPPORT=18, GRACE=36, FIXM=24, FIXR=0.069;
-  var state={pa:'pa2'},unlocked=false;
-  var KEY='primebds_bcr_loan_unlock',FILE='assets/files/Bcons_Riverside_Bang_Tinh_Vay.xlsx';
+  var state={pa:'pa2'};
   var fmt=function(n){return Math.round(n).toLocaleString('vi-VN');};
   var tr=function(n){return (n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';};
   var ty=function(n){if(n<1e9)return (n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';return (n/1e9).toLocaleString('vi-VN',{maximumFractionDigits:2})+' tỷ';};
@@ -70,12 +69,7 @@
     var area=+$('#l-type').value,ppm=+$('#l-ppm').value,pct=+$('#l-pct').value,yrs=+$('#l-years').value,rate=+$('#l-rate').value/100;
     $('#lo-ppm').textContent=ppm.toLocaleString('vi-VN')+' tr/m²';$('#lo-pct').textContent=pct+'%';
     $('#lo-years').textContent=yrs+' năm';$('#lo-rate').textContent=(+$('#l-rate').value).toLocaleString('vi-VN')+'%/năm';
-    var ua=unlocked?parseFloat(($('#l-area').value||'').replace(',','.')):0,
-        um=unlocked?parseFloat(($('#l-amount').value||'').replace(',','.')):0;
-    if(ua>0)area=ua;
     var price=area*ppm*1e6,loan=price*pct/100,n=yrs*12;
-    if(um>0){loan=um*1e6;$('#lo-pct').textContent='Tự nhập · '+Math.round(loan/price*100)+'% giá căn';}
-    $('#l-pct').disabled=um>0;
     rows=loan>0?schedule(loan,n,rate,state.pa):[];
     $('#lr-price').textContent=ty(price);$('#lr-own').textContent=ty(Math.max(price-loan,0));$('#lr-loan').textContent=ty(loan);
     var ph=$('#l-phases'),html='';
@@ -92,10 +86,6 @@
     var tI=sum(rows,'i'),tS=sum(rows,'s');
     $('#lr-int').textContent=ty(tI);$('#lr-total').textContent=ty(loan+tI);
     var sup=$('#lr-sup-row');sup.style.display=tS>0?'':'none';$('#lr-sup').textContent=ty(tS);
-    // bảng theo năm
-    var tb='';for(var y=0;y*12<rows.length;y++){var s=rows.slice(y*12,y*12+12);
-      tb+='<tr><td>'+(y+1)+'</td><td>'+fmt(sum(s,'p'))+'</td><td>'+fmt(sum(s,'i'))+'</td><td>'+(sum(s,'s')?fmt(sum(s,'s')):'–')+'</td><td><b>'+fmt(sum(s,'t'))+'</b></td><td>'+fmt(s[s.length-1].open-s[s.length-1].p)+'</td></tr>';}
-    $('#l-table tbody').innerHTML=tb;
     hover=-1;drawChart();
   }
   box.querySelectorAll('[data-pa]').forEach(function(b){b.addEventListener('click',function(){
@@ -113,44 +103,9 @@
     var area=+el.dataset.area,price=area*48e6,loan=price*0.5,r=schedule(loan,300,0.125,'pa2');
     el.innerHTML='<div class="pl-h"><span>Vay 50% dự kiến · PA 02</span><b>'+ty(price)+'</b></div>'+
       '<div class="pl-steps"><div><small>Tháng 1–18</small><b>0 đ</b></div><div><small>Tháng 19–36</small><b>'+tr(r[18].t)+'</b></div><div><small>Từ tháng 37</small><b>'+tr(r[36].t)+'</b></div></div>'+
-      '<a href="#tinh-vay" class="pl-go">Xem lịch trả nợ căn này →</a>';
+      '<a href="#tinh-vay" class="pl-go">Xem bảng tính vay căn này →</a>';
     el.querySelector('.pl-go').addEventListener('click',function(){window.loanPick(area);});
   });
-  // ---- Khóa: phải để lại họ tên + SĐT + loại căn mới nhập trực tiếp & tải Excel ----
-  function unlock(area){
-    unlocked=true;
-    $('#l-area').disabled=false;$('#l-amount').disabled=false;
-    $('#l-pro').classList.add('on');$('#l-lockbadge').textContent='✓ Đã mở khóa';
-    $('#l-pro-hint').textContent='Để trống ô nào thì bảng tự lấy theo loại căn và tỷ lệ vay phía dưới.';
-    if(area){$('#l-area').value=area;window.loanPick(area);}
-    var g=document.getElementById('l-gate');if(g)g.hidden=true;
-    var u=document.getElementById('l-unlocked');u.hidden=false;
-    document.getElementById('l-dl').setAttribute('href',FILE);
-    upd();
-  }
-  try{if(localStorage.getItem(KEY))unlock();}catch(_){}
-  var gate=document.getElementById('l-gate');
-  if(gate){
-    var err=document.getElementById('l-err');
-    gate.addEventListener('submit',function(e){
-      e.preventDefault();
-      if(gate.website.value)return;                                   // ô chống spam
-      var name=gate.elements['name'].value.trim(),phone=gate.phone.value.replace(/[\s.\-]/g,''),sel=gate.unit;
-      [gate.elements['name'],gate.phone,sel].forEach(function(x){x.classList.remove('bad');});
-      var bad=[];
-      if(name.length<2){bad.push('họ tên');gate.elements['name'].classList.add('bad');}
-      if(!/^(0|\+?84)\d{9}$/.test(phone)){bad.push('số điện thoại (10 số)');gate.phone.classList.add('bad');}
-      if(!sel.value){bad.push('loại căn quan tâm');sel.classList.add('bad');}
-      if(bad.length){err.textContent='Anh/chị vui lòng nhập '+bad.join(', ')+'.';return;}
-      err.textContent='';
-      var btn=gate.querySelector('button'),lbl=btn.textContent;btn.disabled=true;btn.textContent='Đang mở khóa...';
-      var A=window.AGENT||{},area=sel.options[sel.selectedIndex].dataset.area||'';
-      var d={time:new Date().toLocaleString('vi-VN'),name:name,phone:phone,project:'Bcons Riverside (Q.8)',unit:sel.value,
-             need:'Mở khóa bảng tính vay ngân hàng · '+(state.pa==='pa2'?'PA 02':'PA 03'),page:document.title+' · Bảng tính vay'};
-      var done=function(){btn.disabled=false;btn.textContent=lbl;try{localStorage.setItem(KEY,'1');}catch(_){}unlock(area);};
-      if(A.leadEndpoint){fetch(A.leadEndpoint,{method:'POST',mode:'no-cors',body:new URLSearchParams(d)}).then(done,done);}else done();
-    });
-  }
   upd();
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawChart);
 })();
