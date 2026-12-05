@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=5">
-<link rel="stylesheet" href="assets/bantin.css?v=1">
+<link rel="stylesheet" href="assets/bantin.css?v=2">
 <script src="assets/config.js?v=10"></script>
 </head>
 <body class="bt-page">
@@ -61,6 +61,7 @@
     <p class="bt-date">Thứ Bảy, 05/12/2026 · Cập nhật 7h – 11h – 16h hằng ngày</p>
     <h1>Bản tin <em>Bất động sản</em></h1>
     <p class="bt-lede">Thị trường, chính sách, lãi suất và hạ tầng — tổng hợp có dẫn nguồn, kèm góc nhìn của người làm nghề 15 năm.</p>
+    <div class="bt-listen bt-listen-mast" data-src="assets/bantin/audio/2026-12-05-2101-gia-can-ho-tphcm-hai-phan-ba-du-an-giam-gia-khu-dong-giam-sau-nhat.mp3" data-href="ban-tin/2026-12-05-2101-gia-can-ho-tphcm-hai-phan-ba-du-an-giam-gia-khu-dong-giam-sau-nhat.html"><button type="button" class="bl-play" aria-label="Nghe bản tin mới nhất"><i></i></button><div class="bl-info"><b>Nghe bản tin mới nhất · giọng nam AI</b><span>Hai phần ba dự án TP.HCM giảm giá so với tháng 3: khu Đông giảm sâu nhất, người mua nên đọc số liệu thế nào?</span><div class="bl-bar"><i></i></div></div><em class="bl-time">6 phút</em></div>
   </div>
 </section>
 <nav class="bt-tabs"><div class="container"><button class="on" data-f="all">Tất cả</button><button data-f="thi-truong" style="--c:#1f8fb8">Thị trường</button><button data-f="chinh-sach" style="--c:#a8731b">Chính sách – Pháp lý</button><button data-f="ha-tang" style="--c:#2e7d4f">Hạ tầng – Quy hoạch</button><button data-f="tai-chinh" style="--c:#b3541e">Tài chính – Lãi suất</button><button data-f="thoi-su" style="--c:#c0392b">Thời sự</button></div></nav>
@@ -104,5 +105,6 @@ bs.forEach(function(b){b.onclick=function(){f(b.dataset.f);history.replaceState(
 document.querySelectorAll('[data-jump]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();f(a.dataset.jump);document.getElementById('bt-list').scrollIntoView({behavior:'smooth'})}});
 var h=location.hash.slice(1);if(h&&document.querySelector('.bt-tabs [data-f="'+h+'"]')){f(h);items.forEach(function(i){if(i.closest('.bt-top'))i.style.display=i.dataset.cat===h?'':'none'});document.querySelector('.bt-top')&&(document.querySelector('.bt-top').style.display='none');}
 })();</script>
+<script src="assets/bantin-nghe.js?v=1" defer></script>
 </body>
 </html>

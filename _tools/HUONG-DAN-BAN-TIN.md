@@ -21,7 +21,12 @@ Chuyên mục (`category`): `thi-truong`, `chinh-sach`, `ha-tang`, `tai-chinh`, 
 
 ## 3. Viết (bản quyền & chính xác – bắt buộc)
 - **Viết lại hoàn toàn bằng lời của mình.** Không chép câu/đoạn của báo. Trích nguyên văn tối đa 1 câu ngắn (< 20 từ) trong ngoặc kép, ghi rõ ai nói/báo nào.
-- **Không dùng ảnh của báo.** Ảnh bìa do script tự vẽ. Có thể đặt `cover_photo` là một ảnh có sẵn trong `assets/img/` nếu thật sự liên quan (ví dụ tin hạ tầng Quận 8 → `flycam.jpg`); không thì bỏ trống.
+- **Không dùng ảnh của báo, không dùng ảnh cũ trong `assets/img/`.** Mỗi bài khai báo 2–3 ảnh web có giấy phép tự do trong `"photos"` (xem mục 4): ảnh 1 làm ảnh bìa, các ảnh sau tự chèn vào thân bài trước mục `<h2>` thứ 2, thứ 3. GitHub Actions tự tìm/tải ảnh trên **Wikimedia Commons** (dự phòng **Openverse**), chỉ nhận giấy phép CC0 / Public domain / CC BY / CC BY-SA, tự ghi tác giả + giấy phép dưới ảnh, và **không dùng lại ảnh đã dùng ở bài khác**.
+  - Mỗi ảnh có `"q"`: từ khóa **tiếng Anh**, cụ thể đúng chủ đề (vd `"Long Thanh International Airport construction"`, `"Thu Thiem bridge"`, `"Ho Chi Minh City Metro Line 1"`, `"Bien Hoa Dong Nai"`, `"Vietnam dong banknotes"`, `"Ho Chi Minh City apartment buildings"`). Tránh từ khóa chung chung kiểu "real estate".
+  - Nếu muốn chọn chính xác 1 ảnh: WebSearch `site:commons.wikimedia.org <từ khóa>`, mở trang `File:` bằng WebFetch để xem mô tả + giấy phép, rồi ghi thêm `"commons": "File:Tên ảnh.jpg"` (vẫn giữ `"q"` để dự phòng). Không chọn ảnh có logo/thương hiệu sàn môi giới hoặc dự án của đơn vị khác, ảnh có người được nhận diện rõ, bản đồ, sơ đồ.
+  - `"alt"`: 1 câu mô tả tiếng Việt đúng nội dung ảnh (sẽ hiện làm chú thích) — chỉ mô tả cái ảnh chắc chắn thể hiện, không gán ảnh minh họa là hiện trường sự kiện.
+  - Máy viết bài không có mạng tải ảnh/giọng đọc: lúc `build` sẽ báo "GitHub Actions tự tải…" — bình thường, cứ push.
+- **Giọng đọc nam AI** (vi-VN NamMinh) tự tạo bằng GitHub Actions cho 9 bài mới nhất; trang có thanh "Nghe bài viết". Viết câu rõ ràng, tránh ký hiệu lạ để giọng đọc tự nhiên.
 - Không bịa số liệu, không phỏng đoán thành sự thật. Dự báo phải ghi của ai. Thiếu dữ kiện → chọn đề tài khác.
 - Không chính trị nhạy cảm, không bình luận về cá nhân/doanh nghiệp theo hướng bôi nhọ, không tin đồn, không "chắc chắn tăng giá", không hứa lợi nhuận.
 - Giọng: báo chí, trung lập, dễ hiểu; 600–1.100 từ (Điểm tin sáng có thể 500–800). Có ít nhất 2 mục `<h2>`; nên có bảng hoặc danh sách.
@@ -40,8 +45,10 @@ Tạo **một** file `_tools/bai/<id>.html`, `id = yyyy-mm-dd-hhmm-slug` theo gi
   "category": "thi-truong",
   "slot": "sang",
   "published": "2026-12-06T07:00:00+07:00",
-  "cover_photo": "",
-  "cover_title": "Tiêu đề ngắn hơn cho ảnh bìa (tùy chọn)",
+  "photos": [
+    {"q": "Ho Chi Minh City apartment buildings", "alt": "Các tòa căn hộ ở khu Đông TP.HCM"},
+    {"q": "Long Thanh International Airport construction", "commons": "File:….jpg", "alt": "Công trường sân bay Long Thành"}
+  ],
   "tags": ["từ khóa 1", "từ khóa 2"],
   "sources": [
     {"name": "VnExpress", "title": "Tên bài báo (dd/mm/yyyy)", "url": "https://..."},
@@ -62,15 +69,15 @@ pip install pillow -q 2>/dev/null || true
 python3 _tools/ban_tin.py build      # tự check; lỗi thì sửa file bài rồi chạy lại
 ```
 Script tự tạo: `ban-tin/<id>.html`, ảnh `assets/bantin/<id>.jpg`, cập nhật `ban-tin.html`, `ban-tin/luu-tru.html`, `ban-tin/rss.xml`, khối Bản tin trên `index.html`, `sitemap.xml`.
-Mở ảnh bìa vừa tạo để chắc chữ không tràn.
+Sau khi push, workflow `.github/workflows/ban-tin.yml` chạy `build --fetch` để tải ảnh web + tạo giọng đọc rồi tự commit "Ban tin: tu dong them anh web va giong doc AI". KHÔNG sửa tay `_tools/anh.json`, `_tools/audio.json`, `assets/bantin/anh/`, `assets/bantin/audio/`.
 
 ## 6. Đăng
 ```bash
-git add -A _tools/bai ban-tin ban-tin.html assets/bantin index.html sitemap.xml
+git add -A _tools/bai _tools/audio.json ban-tin ban-tin.html assets/bantin index.html sitemap.xml
 git commit -m "Ban tin: <tiêu đề không dấu>" -m "Nguon: <báo 1>, <báo 2>" -m "Co-Authored-By: Claude <noreply@anthropic.com>"
 git pull --rebase origin main && git push origin HEAD:main
 ```
 Nếu rebase xung đột ở `index.html`/`sitemap.xml`/`ban-tin.html`: lấy bản của origin cho các file đó, chạy lại `python3 _tools/ban_tin.py build`, commit, push.
-Sau ~2 phút: `curl -s -o /dev/null -w '%{http_code}' https://primebds.com/ban-tin/<id>.html` phải ra 200 (thử lại vài lần).
+Máy viết bài bị chặn truy cập primebds.com, nên không curl được. Thay vào đó kiểm tra deploy: `gh api repos/hieuquoc91-tech/primebds/commits/<sha>/check-runs --jq '.check_runs[]|.name+" "+.status+" "+(.conclusion//"")'` (deploy … success là xong).
 
 KHÔNG sửa: `assets/config.js`, `CNAME`, `googleda19ef5e90b90da9.html`, `robots.txt`, các trang dự án (trừ khối giữa `<!-- BANTIN:START -->`/`END` do script ghi), `form-google-sheet/`.

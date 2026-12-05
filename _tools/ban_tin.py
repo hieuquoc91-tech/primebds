@@ -19,7 +19,7 @@ build tạo/ghi đè:
     sitemap.xml                 các URL bản tin
 Chỉ dùng thư viện chuẩn + Pillow (pip install pillow nếu thiếu).
 """
-import html, json, os, re, sys, unicodedata, datetime as dt
+import hashlib, html, json, os, re, sys, unicodedata, datetime as dt
 from html.parser import HTMLParser
 from xml.sax.saxutils import escape as xesc
 
@@ -131,6 +131,15 @@ def check(meta):
     cp = meta.get("cover_photo")
     if cp and not os.path.isfile(os.path.join(ROOT, cp)):
         errs.append(f"cover_photo không tồn tại: {cp}")
+    ph = meta.get("photos", [])
+    if not isinstance(ph, list) or len(ph) > 4:
+        errs.append("photos phải là danh sách tối đa 4 ảnh")
+    else:
+        for p in ph:
+            if not (isinstance(p, dict) and (p.get("q") or p.get("commons")) and p.get("alt")):
+                errs.append('mỗi ảnh cần "q" (từ khóa tiếng Anh) hoặc "commons" ("File:…") và "alt" (mô tả tiếng Việt)')
+            elif p.get("commons") and not str(p["commons"]).startswith("File:"):
+                errs.append('"commons" phải dạng "File:Tên ảnh.jpg"')
     p = TagCheck(); p.feed(meta["body"]); p.close()
     errs += p.err
     if p.stack: errs.append(f"thẻ chưa đóng: {p.stack}")
@@ -148,6 +157,248 @@ def check(meta):
     return errs
 
 
+# ---------------------------------------------------------------- ảnh web có giấy phép tự do
+# META "photos": [{"q": "từ khóa tiếng Anh", "alt": "mô tả tiếng Việt", "commons": "File:Tên.jpg" (tuỳ chọn)}]
+# Ảnh 1 = ảnh bìa, các ảnh sau chèn vào thân bài. Chỉ tải khi chạy `build --fetch` (GitHub Actions có mạng);
+# đã tải thì lưu vào assets/bantin/anh/ + _tools/anh.json (tác giả, giấy phép) và dùng lại mãi.
+ANH = os.path.join(IMG, "anh")
+ANH_DB = os.path.join(ROOT, "_tools", "anh.json")
+AUD = os.path.join(IMG, "audio")
+AUD_DB = os.path.join(ROOT, "_tools", "audio.json")
+AUD_KEEP = 9          # chỉ giữ giọng đọc mp3 của 9 bài mới nhất (bài cũ dùng giọng trình duyệt)
+VOICE = "vi-VN-NamMinhNeural"
+UA = {"User-Agent": "PrimeBDS-news/1.0 (https://primebds.com; static news site)"}
+BAD_WORDS = re.compile(r"map|logo|diagram|flag|chart|coat.of.arms|seal|icon|banner|poster|plan\b|svg|location", re.I)
+OK_LIC = re.compile(r"^(cc[ -]?by(-sa)?[ -]?\d|cc0|public domain|pd|pdm|by|by-sa)", re.I)
+
+
+def jload(p, d):
+    try: return json.load(open(p, encoding="utf-8"))
+    except Exception: return d
+
+
+def jsave(p, o):
+    json.dump(o, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def strip_tags(s):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()
+
+
+def http_json(url):
+    import urllib.request
+    return json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30))
+
+
+def commons_candidates(q=None, title=None):
+    import urllib.parse
+    p = dict(action="query", format="json", prop="imageinfo", iiprop="url|extmetadata|size|mime", iiurlwidth=1600)
+    if title: p["titles"] = title
+    else: p.update(generator="search", gsrsearch=q + " filetype:bitmap", gsrnamespace=6, gsrlimit=20)
+    r = http_json("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode(p))
+    out = []
+    for pg in sorted(r.get("query", {}).get("pages", {}).values(), key=lambda x: x.get("index", 0)):
+        if "imageinfo" not in pg: continue
+        i = pg["imageinfo"][0]; md = i.get("extmetadata", {})
+        g = lambda k: (md.get(k) or {}).get("value", "")
+        out.append(dict(title=pg["title"], w=i["width"], h=i["height"], mime=i.get("mime", ""),
+                        dl=i.get("thumburl") or i["url"], page=i.get("descriptionurl", ""),
+                        license=strip_tags(g("LicenseShortName")), license_url=g("LicenseUrl"),
+                        nonfree=str(g("NonFree")).lower() == "true",
+                        author=strip_tags(g("Artist"))[:70] or "Không rõ tác giả", src="Wikimedia Commons"))
+    return out
+
+
+def openverse_candidates(q):
+    import urllib.parse
+    r = http_json("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
+        dict(q=q, license_type="commercial", aspect_ratio="wide", size="large", page_size=20)))
+    out = []
+    for x in r.get("results", []):
+        lic = (x.get("license") or "").lower()
+        name = "CC0" if lic == "cc0" else "Public domain" if lic == "pdm" else f"CC {lic.upper()} {x.get('license_version') or ''}".strip()
+        out.append(dict(title=x.get("title") or q, w=x.get("width") or 0, h=x.get("height") or 0, mime="image/jpeg",
+                        dl=x["url"], page=x.get("foreign_landing_url") or x.get("url"), license=name,
+                        license_url=x.get("license_url", ""), nonfree=False,
+                        author=(x.get("creator") or "Không rõ tác giả")[:70], src=(x.get("source") or "Openverse").title()))
+    return out
+
+
+def good(c, used, strict=True):
+    if c["nonfree"] or c["page"] in used or not OK_LIC.match(c["license"] or ""): return False
+    if strict:
+        if "jpeg" not in c["mime"] or c["w"] < 1200 or not (1.2 <= c["w"] / max(c["h"], 1) <= 2.3): return False
+        if BAD_WORDS.search(c["title"]): return False
+    return True
+
+
+def download(c, out):
+    import urllib.request, io
+    from PIL import Image
+    raw = urllib.request.urlopen(urllib.request.Request(c["dl"], headers=UA), timeout=60).read()
+    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    if im.width > 1600: im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    im.save(out, "JPEG", quality=80, optimize=True, progressive=True)
+    return im.size
+
+
+def resolve_photos(m, fetch):
+    """Gắn m['_photos'] = [{file, alt, author, license, license_url, page, src, w, h}] cho các ảnh đã có / tải được."""
+    db = jload(ANH_DB, {}); res = []
+    used = {v["page"] for k, v in db.items() if not k.startswith(m["id"] + "#")}
+    for i, p in enumerate(m.get("photos") or []):
+        key = f"{m['id']}#{i}"; ent = db.get(key)
+        if ent and ent.get("want") != (p.get("commons") or p.get("q")): ent = None   # bài đổi ảnh → tìm lại
+        if not ent and fetch:
+            try:
+                cands = commons_candidates(title=p["commons"]) if p.get("commons") else []
+                pick = next((c for c in cands if good(c, used, strict=False)), None)
+                for q in ([p["q"]] if p.get("q") else []):
+                    if pick: break
+                    for getc in (commons_candidates, openverse_candidates):
+                        try: pick = next((c for c in getc(q) if good(c, used)), None)
+                        except Exception as x: print(f"   ! {getc.__name__}({q}): {x}")
+                        if pick: break
+                if pick:
+                    rel = f"assets/bantin/anh/{m['id'][:15]}-{i + 1}-{slugify(p.get('q') or pick['title'], 40)}.jpg"
+                    w, h = download(pick, os.path.join(ROOT, rel))
+                    ent = dict(file=rel, want=p.get("commons") or p.get("q"), w=w, h=h,
+                               **{k: pick[k] for k in ("title", "author", "license", "license_url", "page", "src")})
+                    db[key] = ent; used.add(pick["page"]); jsave(ANH_DB, db)
+                    print(f"   + ảnh {i + 1}: {pick['title']} ({pick['license']}, {pick['author']})")
+                else:
+                    print(f"   ! không tìm được ảnh tự do cho: {p}")
+            except Exception as x:
+                print(f"   ! lỗi tải ảnh {p}: {x}")
+        if ent and os.path.isfile(os.path.join(ROOT, ent["file"])):
+            res.append(dict(ent, alt=p.get("alt") or m["title"]))
+    m["_photos"] = res
+
+
+def credit(ph):
+    lic = e(ph["license"])
+    if ph.get("license_url"): lic = f'<a href="{e(ph["license_url"])}" target="_blank" rel="noopener nofollow license">{lic}</a>'
+    return (f'Ảnh: <a href="{e(ph["page"])}" target="_blank" rel="noopener nofollow">{e(ph["author"])}</a>'
+            f' / {e(ph["src"])}, {lic}')
+
+
+def fig(ph, lazy=True):
+    return (f'<figure class="bt-fig"><img src="{ph["file"]}" alt="{e(ph["alt"])}" width="{ph["w"]}" height="{ph["h"]}"'
+            f'{" loading=\"lazy\"" if lazy else ""}><figcaption>{e(ph["alt"])}. <span>{credit(ph)}</span></figcaption></figure>')
+
+
+def body_with_photos(m):
+    b = m["body"]; extra = m["_photos"][1:]
+    if not extra: return b
+    pos = [x.start() for x in re.finditer(r"<h2", b) if 'goc-nhin' not in b[max(0, x.start() - 60):x.start()]]
+    slots = pos[1:1 + len(extra)]                       # trước h2 thứ 2, thứ 3…
+    for ph, at in sorted(zip(extra, slots), key=lambda t: -t[1]):
+        b = b[:at] + fig(ph) + "\n" + b[at:]
+    for ph in extra[len(slots):]:                        # thiếu h2 → đặt trước khối Góc nhìn / cuối bài
+        k = b.find('<div class="goc-nhin"'); k = k if k >= 0 else len(b)
+        b = b[:k] + fig(ph) + "\n" + b[k:]
+    return b
+
+
+# ---------------------------------------------------------------- giọng đọc AI (nam)
+class Speech(HTMLParser):
+    BLOCK = {"p", "li", "h2", "h3", "blockquote", "tr", "div"}
+
+    def __init__(self):
+        super().__init__(); self.out = []; self.skip = 0; self.row = []; self.cell = None
+
+    def handle_starttag(self, t, a):
+        if t in ("figure", "figcaption"): self.skip += 1
+        if t in ("td", "th"): self.cell = []
+
+    def handle_endtag(self, t):
+        if t in ("figure", "figcaption"): self.skip -= 1
+        elif t in ("td", "th") and self.cell is not None:
+            self.row.append(" ".join(self.cell).strip()); self.cell = None
+        elif t == "tr":
+            self.out.append(", ".join(c for c in self.row if c) + "."); self.row = []
+        elif t in self.BLOCK:
+            self.out.append("\n")
+
+    def handle_data(self, d):
+        if self.skip: return
+        if self.cell is not None: self.cell.append(d)
+        else: self.out.append(d)
+
+
+def speak_norm(s):
+    R = [(r"TP\.\s?HCM|TPHCM|TP HCM", "Thành phố Hồ Chí Minh"), (r"\bBĐS\b", "bất động sản"), (r"\bCĐT\b", "chủ đầu tư"),
+         (r"\bNHNN\b", "Ngân hàng Nhà nước"), (r"m²|m2\b", " mét vuông"), (r"(\d)\s*[–-]\s*(\d)", r"\1 đến \2"),
+         (r"≈|~", "khoảng "), (r"/năm", " một năm"), (r"/tháng", " một tháng"), (r"/m²", " một mét vuông"),
+         (r"\b([1-9])/([2-9])\b(?!/)", r"\1 phần \2"), (r"(\d)\s*%", r"\1 phần trăm"), (r"\btr\b", "triệu"),
+         (r"\bPrimeBDS\b", "Prime B Đ S"), (r"→", ", "), (r"[•·|#*]", " "), (r"\s*\n\s*", "\n"), (r"[ \t]{2,}", " ")]
+    s = html.unescape(s)
+    for a, b in R: s = re.sub(a, b, s)
+    return s.strip()
+
+
+def speech_text(m):
+    p = Speech(); p.feed(m["body"]); p.close()
+    body = re.sub(r"\n{2,}", "\n", "".join(p.out))
+    txt = f"Bản tin bất động sản Prime B Đ S. {m['title']}.\n{m['summary']}\n{body}\nBản tin do Prime B Đ S tổng hợp từ các nguồn báo chí được ghi cuối bài. Cảm ơn quý vị đã lắng nghe."
+    return speak_norm(txt)
+
+
+def make_audio(m):
+    import asyncio, shutil, subprocess, edge_tts
+    os.makedirs(AUD, exist_ok=True)
+    out = os.path.join(AUD, m["id"] + ".mp3"); tmp = out + ".tmp.mp3"
+    for k in range(4):  # dịch vụ giọng đọc đôi khi ngắt kết nối → thử lại
+        try:
+            asyncio.run(edge_tts.Communicate(speech_text(m), VOICE, rate="+6%").save(tmp)); break
+        except Exception:
+            if os.path.exists(tmp): os.remove(tmp)
+            if k == 3: raise
+            import time; time.sleep(8 * (k + 1))
+    if shutil.which("ffmpeg"):
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-ac", "1", "-ar", "24000", "-b:a", "40k", out], check=True)
+        os.remove(tmp); kbps = 40
+    else:
+        os.replace(tmp, out); kbps = 48
+    return round(os.path.getsize(out) * 8 / (kbps * 1000))
+
+
+def resolve_audio(allm, fetch):
+    db = jload(AUD_DB, {}); keep = {m["id"] for m in allm[:AUD_KEEP]}
+    for m in allm:
+        f = os.path.join(AUD, m["id"] + ".mp3")
+        if m["id"] not in keep:
+            if os.path.isfile(f): os.remove(f)
+            db.pop(m["id"], None); continue
+        sig = hashlib.md5((VOICE + speech_text(m)).encode()).hexdigest()[:12]
+        if fetch and (not os.path.isfile(f) or db.get(m["id"], {}).get("sig") != sig):
+            try:
+                db[m["id"]] = {"sec": make_audio(m), "sig": sig}; print(f"   + giọng đọc: {m['id']} ({db[m['id']]['sec']} giây)")
+            except Exception as x:
+                print(f"   ! lỗi tạo giọng đọc {m['id']}: {x}")
+    for k in list(db):
+        if k not in keep: db.pop(k)
+    jsave(AUD_DB, db)
+    for m in allm:
+        ok = m["id"] in db and os.path.isfile(os.path.join(AUD, m["id"] + ".mp3"))
+        m["_audio"] = (f"assets/bantin/audio/{m['id']}.mp3", db[m["id"]]["sec"]) if ok else None
+
+
+def listen_bar(m, mast=False):
+    a = m.get("_audio"); mins = max(1, round((a[1] if a else m["_words"] / 2.6) / 60))
+    src = f' data-src="{a[0]}"' if a else ""
+    if mast:
+        return (f'<div class="bt-listen bt-listen-mast"{src} data-href="ban-tin/{m["id"]}.html">'
+                f'<button type="button" class="bl-play" aria-label="Nghe bản tin mới nhất"><i></i></button>'
+                f'<div class="bl-info"><b>Nghe bản tin mới nhất · giọng nam AI</b><span>{e(m["title"])}</span>'
+                f'<div class="bl-bar"><i></i></div></div><em class="bl-time">{mins} phút</em></div>')
+    return (f'<div class="bt-listen"{src} data-read=".bt-art h1,.bt-sapo,.bt-body">'
+            f'<button type="button" class="bl-play" aria-label="Nghe bài viết"><i></i></button>'
+            f'<div class="bl-info"><b>Nghe bài viết</b><span>Giọng nam AI · {mins} phút</span><div class="bl-bar"><i></i></div></div>'
+            f'<button type="button" class="bl-rate" aria-label="Tốc độ đọc">1×</button></div>')
+
+
 # ---------------------------------------------------------------- ảnh bìa
 def cover(meta):
     from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -157,6 +408,26 @@ def cover(meta):
     cat, col = CATS[meta["category"]]
     hexc = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5))
     navy = (11, 31, 58)
+    F = lambda n, s: ImageFont.truetype(os.path.join(FONTS, f"BeVietnamPro-{n}.ttf"), s)
+    if meta.get("_photos"):  # ảnh web thật: để ảnh sạch, chỉ nhãn chuyên mục + dải thương hiệu mảnh
+        ph = Image.open(os.path.join(ROOT, meta["_photos"][0]["file"])).convert("RGB")
+        r = max(W / ph.width, H / ph.height)
+        ph = ph.resize((int(ph.width * r) + 1, int(ph.height * r) + 1), Image.LANCZOS)
+        x, y = (ph.width - W) // 2, (ph.height - H) // 2
+        im = ph.crop((x, y, x + W, y + H)).convert("RGBA")
+        sh = Image.new("RGBA", (W, H)); sd = ImageDraw.Draw(sh)
+        for i in range(170):
+            sd.line([(0, H - i), (W, H - i)], fill=navy + (int(200 * (1 - i / 170) ** 1.6),))
+        im = Image.alpha_composite(im, sh).convert("RGB"); d = ImageDraw.Draw(im)
+        fc = F("Bold", 24); tw = d.textlength(cat.upper(), font=fc)
+        d.rounded_rectangle((40, 40, 40 + tw + 34, 40 + 46), 23, fill=hexc)
+        d.text((57, 63), cat.upper(), font=fc, fill="white", anchor="lm")
+        pub = parse_dt(meta["published"])
+        d.rectangle((40, H - 58, 46, H - 30), fill=(212, 162, 76))
+        d.text((58, H - 44), "PrimeBDS · Bản tin bất động sản", font=F("Bold", 24), fill="white", anchor="lm")
+        d.text((W - 40, H - 44), f"{pub:%H:%M} · {pub:%d/%m/%Y}", font=F("Medium", 22), fill=(225, 232, 242), anchor="rm")
+        im.save(out, "JPEG", quality=84, optimize=True, progressive=True)
+        return out
     if meta.get("cover_photo"):
         ph = Image.open(os.path.join(ROOT, meta["cover_photo"])).convert("RGB")
         r = max(W / ph.width, H / ph.height)
@@ -182,7 +453,6 @@ def cover(meta):
         glow = glow.filter(ImageFilter.GaussianBlur(120))
         im = Image.blend(im, Image.composite(glow, im, glow.convert("L")), 0.55)
     d = ImageDraw.Draw(im)
-    F = lambda n, s: ImageFont.truetype(os.path.join(FONTS, f"BeVietnamPro-{n}.ttf"), s)
     # chuyên mục
     fc = F("Bold", 26); tw = d.textlength(cat.upper(), font=fc)
     d.rounded_rectangle((64, 64, 64 + tw + 36, 64 + 50), 25, fill=hexc)
@@ -242,7 +512,7 @@ HEAD = """<!doctype html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=5">
-<link rel="stylesheet" href="assets/bantin.css?v=1">
+<link rel="stylesheet" href="assets/bantin.css?v=2">
 <script src="assets/config.js?v=10"></script>
 </head>
 <body class="bt-page">
@@ -340,6 +610,12 @@ def page_article(m, allm):
     slot = f'<span class="bt-slot">{e(SLOTS[m["slot"]])}</span>' if m.get("slot") else ""
     upd = f' · cập nhật {fmt_dt(mod, False)}' if mod > d else ""
     tags = "".join(f'<span>#{e(t)}</span>' for t in m.get("tags", [])[:6])
+    if m.get("_photos"):
+        p0 = m["_photos"][0]
+        cover_fig = (f'<figure class="bt-cover"><img src="{p0["file"]}" alt="{e(p0["alt"])}" width="{p0["w"]}" height="{p0["h"]}">'
+                     f'<figcaption>{e(p0["alt"])}. <span>{credit(p0)}</span></figcaption></figure>')
+    else:
+        cover_fig = f'<figure class="bt-cover"><img src="{img_of(m)}" alt="{e(m["title"])}" width="1200" height="675"></figure>'
     body = f"""
 <main class="bt-art container">
   <nav class="bt-crumbs"><a href="index.html">Trang chủ</a> › <a href="ban-tin.html">Bản tin</a> › <a href="ban-tin.html#{m['category']}" style="color:{col}">{e(cat)}</a></nav>
@@ -348,9 +624,10 @@ def page_article(m, allm):
       <div class="bt-meta-top">{slot}<time datetime="{d.isoformat()}">{fmt_dt(d)}</time>{upd}</div>
       <h1>{e(m['title'])}</h1>
       <p class="bt-sapo">{e(m['summary'])}</p>
-      <figure class="bt-cover"><img src="{img_of(m)}" alt="{e(m['title'])}" width="1200" height="675"></figure>
+      {listen_bar(m)}
+      {cover_fig}
       <div class="bt-body">
-{m['body']}
+{body_with_photos(m)}
       </div>
       <div class="bt-src"><b>Nguồn tham khảo</b><ul>{src}</ul>
         <p>Bài do PrimeBDS tổng hợp, viết lại và bình luận từ các nguồn trên. Số liệu theo nguồn tại thời điểm đăng, có thể đã thay đổi.</p></div>
@@ -370,7 +647,8 @@ def page_article(m, allm):
   </div>
 </main>
 """
-    js = '<script>document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.copy);b.textContent="Đã sao chép ✓"}catch(_){}})</script>'
+    js = ('<script>document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.copy);b.textContent="Đã sao chép ✓"}catch(_){}})</script>'
+          '\n<script src="assets/bantin-nghe.js?v=1" defer></script>')
     return h + body + foot(js)
 
 
@@ -403,6 +681,7 @@ def page_list(allm):
     <p class="bt-date">{THU[today.weekday()]}, {today:%d/%m/%Y} · Cập nhật 7h – 11h – 16h hằng ngày</p>
     <h1>Bản tin <em>Bất động sản</em></h1>
     <p class="bt-lede">Thị trường, chính sách, lãi suất và hạ tầng — tổng hợp có dẫn nguồn, kèm góc nhìn của người làm nghề 15 năm.</p>
+    {listen_bar(allm[0], True) if allm else ""}
   </div>
 </section>
 <nav class="bt-tabs"><div class="container">{tabs}</div></nav>
@@ -430,7 +709,8 @@ function f(c){bs.forEach(function(b){b.classList.toggle('on',b.dataset.f===c)});
 bs.forEach(function(b){b.onclick=function(){f(b.dataset.f);history.replaceState(null,'',b.dataset.f==='all'?location.pathname:'#'+b.dataset.f)}});
 document.querySelectorAll('[data-jump]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();f(a.dataset.jump);document.getElementById('bt-list').scrollIntoView({behavior:'smooth'})}});
 var h=location.hash.slice(1);if(h&&document.querySelector('.bt-tabs [data-f="'+h+'"]')){f(h);items.forEach(function(i){if(i.closest('.bt-top'))i.style.display=i.dataset.cat===h?'':'none'});document.querySelector('.bt-top')&&(document.querySelector('.bt-top').style.display='none');}
-})();</script>"""
+})();</script>
+<script src="assets/bantin-nghe.js?v=1" defer></script>"""
     return h + body + foot(js)
 
 
@@ -485,7 +765,7 @@ def patch_index(block):
         s = s.replace(anchor, block + "\n\n" + anchor, 1)
     if "assets/bantin.css" not in s:
         s = s.replace('<link rel="stylesheet" href="assets/style.css?v=5">',
-                      '<link rel="stylesheet" href="assets/style.css?v=5">\n<link rel="stylesheet" href="assets/bantin.css?v=1">', 1)
+                      '<link rel="stylesheet" href="assets/style.css?v=5">\n<link rel="stylesheet" href="assets/bantin.css?v=2">', 1)
     open(p, "w", encoding="utf-8").write(s)
 
 
@@ -521,13 +801,18 @@ def load_all():
     return ms, bad
 
 
-def build():
+def build(fetch=False):
     allm, bad = load_all()
     if bad: sys.exit(f"Có {bad} bài lỗi – sửa rồi chạy lại (chưa ghi gì).")
     os.makedirs(OUT, exist_ok=True)
     keep = {m["id"] for m in allm}
     for f in os.listdir(OUT):  # dọn trang của bài nguồn đã xoá
         if f.endswith(".html") and f != "luu-tru.html" and f[:-5] not in keep: os.remove(os.path.join(OUT, f))
+    for m in allm: resolve_photos(m, fetch)
+    resolve_audio(allm, fetch)
+    if not fetch and any((m.get("photos") and len(m["_photos"]) < len(m["photos"])) or (i < AUD_KEEP and not m["_audio"])
+                         for i, m in enumerate(allm)):
+        print("ℹ Ảnh web / giọng đọc của bài mới sẽ do GitHub Actions tự tải và tạo sau khi push (1–3 phút).")
     for m in allm:
         cover(m)
         open(os.path.join(OUT, m["id"] + ".html"), "w", encoding="utf-8").write(page_article(m, allm))
@@ -552,7 +837,7 @@ if __name__ == "__main__":
     if cmd == "check":
         _, bad = load_all(); sys.exit(1 if bad else 0)
     elif cmd == "build":
-        build()
+        build(fetch="--fetch" in sys.argv)
     elif cmd == "new":
         t = " ".join(sys.argv[2:]) or "tieu de"
         print(f"{now_vn():%Y-%m-%d-%H%M}-{slugify(t)}")
