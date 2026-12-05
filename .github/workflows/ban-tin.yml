@@ -1,0 +1,47 @@
+# Sau mỗi bài bản tin mới: tải ảnh web có giấy phép tự do (Wikimedia Commons / Openverse),
+# tạo giọng đọc nam AI (vi-VN NamMinh), dựng lại trang rồi commit. Máy cloud viết bài bị chặn mạng nên phần này chạy ở đây.
+name: Ban tin - anh va giong doc
+
+on:
+  push:
+    branches: [main]
+    paths: ["_tools/bai/**", "_tools/ban_tin.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: ban-tin
+  cancel-in-progress: false
+
+jobs:
+  media:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
+      - run: pip install -q pillow edge-tts
+      - name: Dựng bản tin (tải ảnh + giọng đọc)
+        run: python3 _tools/ban_tin.py build --fetch
+      - name: Commit nếu có thay đổi
+        id: c
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A _tools/anh.json _tools/audio.json assets/bantin ban-tin ban-tin.html index.html sitemap.xml
+          if git diff --cached --quiet; then echo "changed=0" >> "$GITHUB_OUTPUT"; exit 0; fi
+          git commit -q -m "Ban tin: tu dong them anh web va giong doc AI"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && break; sleep 5; done
+          echo "changed=1" >> "$GITHUB_OUTPUT"
+      - name: Yêu cầu GitHub Pages dựng lại
+        if: steps.c.outputs.changed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
