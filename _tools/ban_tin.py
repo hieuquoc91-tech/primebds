@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Dựng mục BẢN TIN BẤT ĐỘNG SẢN cho primebds.com (HTML tĩnh, GitHub Pages).
+
+Nguồn bài: _tools/bai/<id>.html — mỗi file = 1 khối META (JSON) + thân bài HTML.
+    id = yyyy-mm-dd-hhmm-slug  (vd 2026-12-05-0700-lai-suat-vay-mua-nha-thang-12)
+
+Lệnh:
+    python3 _tools/ban_tin.py check            # chỉ kiểm tra các bài nguồn
+    python3 _tools/ban_tin.py build            # kiểm tra + dựng lại toàn bộ
+    python3 _tools/ban_tin.py new "Tiêu đề"    # in ra id gợi ý theo giờ VN hiện tại
+
+build tạo/ghi đè:
+    ban-tin/<id>.html          trang bài
+    assets/bantin/<id>.jpg      ảnh bìa 1200x675 (tự vẽ, không dùng ảnh báo khác)
+    ban-tin.html                trang danh sách kiểu báo điện tử
+    ban-tin/luu-tru.html        lưu trữ toàn bộ bài theo tháng
+    ban-tin/rss.xml             RSS
+    index.html                  khối "Bản tin" giữa <!-- BANTIN:START --> … <!-- BANTIN:END -->
+    sitemap.xml                 các URL bản tin
+Chỉ dùng thư viện chuẩn + Pillow (pip install pillow nếu thiếu).
+"""
+import html, json, os, re, sys, unicodedata, datetime as dt
+from html.parser import HTMLParser
+from xml.sax.saxutils import escape as xesc
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC = os.path.join(ROOT, "_tools", "bai")
+OUT = os.path.join(ROOT, "ban-tin")
+IMG = os.path.join(ROOT, "assets", "bantin")
+FONTS = os.path.join(ROOT, "_tools", "fonts")
+SITE = "https://primebds.com"
+VN = dt.timezone(dt.timedelta(hours=7))
+
+CATS = {
+    "thi-truong": ("Thị trường", "#1f8fb8"),
+    "chinh-sach": ("Chính sách – Pháp lý", "#a8731b"),
+    "ha-tang":    ("Hạ tầng – Quy hoạch", "#2e7d4f"),
+    "tai-chinh":  ("Tài chính – Lãi suất", "#b3541e"),
+    "thoi-su":    ("Thời sự", "#c0392b"),
+}
+SLOTS = {"sang": "Điểm tin sáng", "trua": "Tiêu điểm trưa", "chieu": "Phân tích chiều"}
+THU = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"]
+e = lambda s: html.escape(str(s), quote=True)
+
+
+# ---------------------------------------------------------------- tiện ích
+def slugify(s, n=70):
+    s = s.replace("đ", "d").replace("Đ", "D")
+    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"[^a-z0-9]+", "-", s).strip("-")
+    return s[:n].rstrip("-")
+
+
+def now_vn():
+    return dt.datetime.now(VN)
+
+
+def fmt_dt(d, long=True):
+    if long:
+        return f"{THU[d.weekday()]}, {d:%d/%m/%Y}, {d:%H:%M} (GMT+7)"
+    return f"{d:%H:%M} · {d:%d/%m/%Y}"
+
+
+def parse_dt(s):
+    d = dt.datetime.fromisoformat(s)
+    return d if d.tzinfo else d.replace(tzinfo=VN)
+
+
+class TagCheck(HTMLParser):
+    VOID = {"br", "img", "hr", "input", "meta", "link", "source", "wbr", "col"}
+
+    def __init__(self):
+        super().__init__(); self.stack = []; self.err = []; self.hrefs = []; self.srcs = []; self.text = []
+
+    def handle_starttag(self, t, a):
+        a = dict(a)
+        if t in ("script", "iframe", "style", "form", "object", "embed"):
+            self.err.append(f"không được dùng thẻ <{t}> trong thân bài")
+        if t == "a" and a.get("href"): self.hrefs.append(a["href"])
+        if t == "img":
+            self.srcs.append(a.get("src", ""))
+            if not a.get("alt"): self.err.append("ảnh thiếu alt")
+        if t not in self.VOID: self.stack.append(t)
+
+    def handle_endtag(self, t):
+        if t in self.VOID: return
+        if not self.stack or self.stack[-1] != t:
+            self.err.append(f"thẻ đóng </{t}> không khớp (đang mở: {self.stack[-1:] or 'không có'})")
+            if t in self.stack:
+                while self.stack and self.stack.pop() != t: pass
+        else:
+            self.stack.pop()
+
+    def handle_data(self, d): self.text.append(d)
+
+
+# ---------------------------------------------------------------- đọc bài nguồn
+def load(path):
+    raw = open(path, encoding="utf-8").read()
+    m = re.match(r"\s*<!--META\s*(\{.*?\})\s*-->\s*(.*)\Z", raw, re.S)
+    if not m: raise ValueError("thiếu khối <!--META {...} --> ở đầu file")
+    meta = json.loads(m.group(1)); body = m.group(2).strip()
+    meta["id"] = os.path.splitext(os.path.basename(path))[0]
+    meta["body"] = body
+    return meta
+
+
+def check(meta):
+    errs = []; idv = meta["id"]
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]{3,80}", idv):
+        errs.append("tên file phải dạng yyyy-mm-dd-hhmm-slug-khong-dau")
+    for k in ("title", "summary", "category", "published", "sources"):
+        if not meta.get(k): errs.append(f"META thiếu '{k}'")
+    if errs: return errs
+    if meta["category"] not in CATS: errs.append(f"category phải là một trong {list(CATS)}")
+    if meta.get("slot") and meta["slot"] not in SLOTS: errs.append(f"slot phải là một trong {list(SLOTS)}")
+    if not 20 <= len(meta["title"]) <= 110: errs.append("title nên dài 20–110 ký tự")
+    if not 110 <= len(meta["summary"]) <= 260: errs.append("summary (sapo) nên dài 110–260 ký tự")
+    try:
+        d = parse_dt(meta["published"])
+        if idv[:15] != f"{d:%Y-%m-%d-%H%M}": errs.append("published không khớp ngày giờ trong tên file")
+    except Exception as x:
+        errs.append(f"published sai định dạng ISO: {x}")
+    src = meta["sources"]
+    if not isinstance(src, list) or len(src) < 2:
+        errs.append("cần ít nhất 2 nguồn tham khảo")
+    else:
+        for s in src:
+            if not (isinstance(s, dict) and s.get("name") and s.get("title") and str(s.get("url", "")).startswith("http")):
+                errs.append("mỗi nguồn cần name, title, url (http…)")
+    cp = meta.get("cover_photo")
+    if cp and not os.path.isfile(os.path.join(ROOT, cp)):
+        errs.append(f"cover_photo không tồn tại: {cp}")
+    p = TagCheck(); p.feed(meta["body"]); p.close()
+    errs += p.err
+    if p.stack: errs.append(f"thẻ chưa đóng: {p.stack}")
+    for h in p.hrefs:
+        if h.startswith(("http://", "https://", "mailto:", "tel:", "#")): continue
+        f = h.split("#")[0].split("?")[0]
+        if f and not os.path.isfile(os.path.join(ROOT, f)): errs.append(f"link nội bộ hỏng: {h}")
+    for s in p.srcs:
+        if s.startswith("http"): errs.append(f"chỉ dùng ảnh trong repo, không nhúng ảnh ngoài: {s}")
+        elif not os.path.isfile(os.path.join(ROOT, s)): errs.append(f"ảnh không tồn tại: {s}")
+    words = len(re.findall(r"\w+", " ".join(p.text)))
+    if words < 400: errs.append(f"thân bài quá ngắn ({words} từ, cần ≥ 400)")
+    if "<h2" not in meta["body"]: errs.append("thân bài cần ít nhất một <h2>")
+    meta["_words"] = words
+    return errs
+
+
+# ---------------------------------------------------------------- ảnh bìa
+def cover(meta):
+    from PIL import Image, ImageDraw, ImageFont, ImageFilter
+    os.makedirs(IMG, exist_ok=True)
+    out = os.path.join(IMG, meta["id"] + ".jpg")
+    W, H = 1200, 675
+    cat, col = CATS[meta["category"]]
+    hexc = tuple(int(col[i:i + 2], 16) for i in (1, 3, 5))
+    navy = (11, 31, 58)
+    if meta.get("cover_photo"):
+        ph = Image.open(os.path.join(ROOT, meta["cover_photo"])).convert("RGB")
+        r = max(W / ph.width, H / ph.height)
+        ph = ph.resize((int(ph.width * r) + 1, int(ph.height * r) + 1), Image.LANCZOS)
+        x, y = (ph.width - W) // 2, (ph.height - H) // 2
+        im = ph.crop((x, y, x + W, y + H))
+        sh = Image.new("RGBA", (W, H))
+        sd = ImageDraw.Draw(sh)
+        for i in range(W):  # phủ navy đậm bên trái, nhạt dần sang phải
+            a = int(235 - 150 * (i / W) ** 1.4)
+            sd.line([(i, 0), (i, H)], fill=navy + (a,))
+        im = Image.alpha_composite(im.convert("RGBA"), sh).convert("RGB")
+    else:
+        im = Image.new("RGB", (W, H), navy)
+        d = ImageDraw.Draw(im)
+        for i in range(H):
+            t = i / H
+            d.line([(0, i), (W, i)], fill=(int(11 + 12 * t), int(31 + 20 * t), int(58 + 30 * t)))
+        for gx in range(0, W, 48): d.line([(gx, 0), (gx, H)], fill=(24, 48, 82))
+        for gy in range(0, H, 48): d.line([(0, gy), (W, gy)], fill=(24, 48, 82))
+        glow = Image.new("RGB", (W, H), (0, 0, 0)); gd = ImageDraw.Draw(glow)
+        gd.ellipse((W - 520, -260, W + 260, 420), fill=hexc)
+        glow = glow.filter(ImageFilter.GaussianBlur(120))
+        im = Image.blend(im, Image.composite(glow, im, glow.convert("L")), 0.55)
+    d = ImageDraw.Draw(im)
+    F = lambda n, s: ImageFont.truetype(os.path.join(FONTS, f"BeVietnamPro-{n}.ttf"), s)
+    # chuyên mục
+    fc = F("Bold", 26); tw = d.textlength(cat.upper(), font=fc)
+    d.rounded_rectangle((64, 64, 64 + tw + 36, 64 + 50), 25, fill=hexc)
+    d.text((82, 89), cat.upper(), font=fc, fill="white", anchor="lm")
+    # tiêu đề tự xuống dòng, tự thu nhỏ
+    title = meta.get("cover_title") or meta["title"]
+    maxw = W - 128 if not meta.get("cover_photo") else int(W * 0.72)
+    for size in (64, 58, 52, 47, 42, 38):
+        ft = F("ExtraBold", size); lines = []; cur = ""
+        for w in title.split():
+            t = (cur + " " + w).strip()
+            if d.textlength(t, font=ft) <= maxw: cur = t
+            else: lines.append(cur); cur = w
+        lines.append(cur)
+        if len(lines) <= 4: break
+    lh = int(size * 1.22); y0 = 150 + max(0, (4 - len(lines))) * lh // 2
+    for i, ln in enumerate(lines[:5]):
+        d.text((64, y0 + i * lh), ln, font=ft, fill="white")
+    # chân ảnh
+    d.line([(64, H - 92), (W - 64, H - 92)], fill=(212, 162, 76), width=3)
+    pub = parse_dt(meta["published"])
+    d.text((64, H - 52), "PrimeBDS · Bản tin bất động sản", font=F("Bold", 26), fill=(240, 201, 119), anchor="lm")
+    d.text((W - 64, H - 52), f"{pub:%H:%M} · {pub:%d/%m/%Y}", font=F("Medium", 26), fill=(220, 228, 240), anchor="rm")
+    im.save(out, "JPEG", quality=84, optimize=True, progressive=True)
+    return out
+
+
+# ---------------------------------------------------------------- khung trang
+HEAD = """<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="/">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="{url}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:type" content="{ogtype}">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="PrimeBDS">
+<meta property="og:url" content="{url}">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{image}">
+<link rel="alternate" type="application/rss+xml" title="Bản tin bất động sản PrimeBDS" href="{site}/ban-tin/rss.xml">
+{jsonld}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=5">
+<link rel="stylesheet" href="assets/bantin.css?v=1">
+<script src="assets/config.js?v=10"></script>
+</head>
+<body class="bt-page">
+
+<header class="header">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <span class="brand-mark"></span>
+      <span class="brand-name"><span data-agent="name"></span><small data-agent="title"></small></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Trang chủ</a>
+      <a href="index.html#du-an">Dự án</a>
+      <a href="ban-tin.html">Bản tin</a>
+      <a href="tin-tuc.html">Bài viết</a>
+      <a href="bcons-riverside.html">Bcons Riverside</a>
+      <a href="bcons-central-park.html">Central Park</a>
+      <a href="dang-ky.html">Đăng ký</a>
+    </nav>
+    <div class="header-cta">
+      <a class="btn btn-gold" data-tel>☎ <span data-agent="phoneDisplay"></span></a>
+      <button class="menu-btn" aria-label="Mở menu">☰</button>
+    </div>
+  </div>
+</header>
+"""
+
+FOOT = """
+<footer class="footer">
+  <div class="container">
+    <div><b data-agent="name"></b> · <span data-agent="brand"></span><br><span data-agent="title"></span></div>
+    <div><b>Liên hệ</b><br>Gọi: <a data-tel data-agent="phoneDisplay"></a><br>Zalo: <a data-zalo data-agent="zaloDisplay"></a><br><a data-mail data-agent="email"></a></div>
+    <div><b>Chuyên mục</b><br>{cats}<br><a href="ban-tin/luu-tru.html">Lưu trữ bản tin</a> · <a href="ban-tin/rss.xml">RSS</a></div>
+    <p class="disc">© <span class="year"></span> <span data-agent="name"></span> – <span data-agent="brand"></span>. Bản tin do PrimeBDS tổng hợp và viết lại từ các nguồn báo chí, cơ quan nhà nước được ghi rõ cuối mỗi bài; số liệu theo nguồn tại thời điểm đăng. Nội dung mang tính tham khảo, không phải lời khuyên đầu tư.</p>
+  </div>
+</footer>
+
+<div class="float">
+  <a class="zalo" data-zalo aria-label="Nhắn Zalo">Zalo</a>
+  <a class="call" data-tel aria-label="Gọi điện">☎</a>
+</div>
+
+<script src="assets/main.js?v=5"></script>
+{extra}
+</body>
+</html>
+"""
+
+
+def foot(extra=""):
+    cats = "<br>".join(f'<a href="ban-tin.html#{k}">{e(v[0])}</a>' for k, v in CATS.items())
+    return FOOT.format(cats=cats, extra=extra)
+
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + "</script>"
+
+
+def url_of(m): return f"{SITE}/ban-tin/{m['id']}.html"
+def img_of(m): return f"assets/bantin/{m['id']}.jpg"
+
+
+def card(m, cls="bt-item", show_sum=True, lazy=True):
+    cat, col = CATS[m["category"]]; d = m["_dt"]
+    return (f'<a class="{cls}" href="ban-tin/{m["id"]}.html" data-cat="{m["category"]}">'
+            f'<img src="{img_of(m)}" alt="{e(m["title"])}"{" loading=\"lazy\"" if lazy else ""} width="1200" height="675">'
+            f'<div><span class="bt-cat" style="--c:{col}">{e(cat)}</span><time datetime="{d.isoformat()}">{fmt_dt(d, False)}</time>'
+            f'<h3>{e(m["title"])}</h3>' + (f'<p>{e(m["summary"])}</p>' if show_sum else "") + "</div></a>")
+
+
+# ---------------------------------------------------------------- trang bài
+def page_article(m, allm):
+    cat, col = CATS[m["category"]]; d = m["_dt"]; url = url_of(m)
+    mod = parse_dt(m["modified"]) if m.get("modified") else d
+    jl = ld({"@context": "https://schema.org", "@type": "NewsArticle", "headline": m["title"][:110],
+             "description": m["summary"], "image": [f"{SITE}/{img_of(m)}"], "datePublished": d.isoformat(),
+             "dateModified": mod.isoformat(), "inLanguage": "vi", "articleSection": cat,
+             "mainEntityOfPage": url, "author": {"@type": "Organization", "name": "PrimeBDS", "url": SITE + "/"},
+             "publisher": {"@type": "Organization", "name": "PrimeBDS", "url": SITE + "/",
+                           "logo": {"@type": "ImageObject", "url": f"{SITE}/assets/img/avatar.jpg"}},
+             "citation": [s["url"] for s in m["sources"]]}) + "\n" + ld(
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Trang chủ", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Bản tin", "item": SITE + "/ban-tin.html"},
+            {"@type": "ListItem", "position": 3, "name": cat, "item": f"{SITE}/ban-tin.html#{m['category']}"},
+            {"@type": "ListItem", "position": 4, "name": m["title"], "item": url}]})
+    h = HEAD.format(title=e(m["title"][:90] + " · Bản tin PrimeBDS"), desc=e(m["summary"]), url=url,
+                    ogtype="article", image=f"{SITE}/{img_of(m)}", site=SITE, jsonld=jl)
+    src = "".join(f'<li><b>{e(s["name"])}</b> – <a href="{e(s["url"])}" target="_blank" rel="noopener nofollow">{e(s["title"])}</a></li>'
+                  for s in m["sources"])
+    same = [x for x in allm if x["id"] != m["id"] and x["category"] == m["category"]][:3]
+    other = [x for x in allm if x["id"] != m["id"] and x not in same][: 6 - len(same)]
+    rel = "".join(card(x, "bt-mini", False) for x in same + other)
+    rel = f'<div class="bt-side-box"><h4>Tin khác</h4>{rel}</div>' if rel else ""
+    slot = f'<span class="bt-slot">{e(SLOTS[m["slot"]])}</span>' if m.get("slot") else ""
+    upd = f' · cập nhật {fmt_dt(mod, False)}' if mod > d else ""
+    tags = "".join(f'<span>#{e(t)}</span>' for t in m.get("tags", [])[:6])
+    body = f"""
+<main class="bt-art container">
+  <nav class="bt-crumbs"><a href="index.html">Trang chủ</a> › <a href="ban-tin.html">Bản tin</a> › <a href="ban-tin.html#{m['category']}" style="color:{col}">{e(cat)}</a></nav>
+  <div class="bt-art-grid">
+    <article>
+      <div class="bt-meta-top">{slot}<time datetime="{d.isoformat()}">{fmt_dt(d)}</time>{upd}</div>
+      <h1>{e(m['title'])}</h1>
+      <p class="bt-sapo">{e(m['summary'])}</p>
+      <figure class="bt-cover"><img src="{img_of(m)}" alt="{e(m['title'])}" width="1200" height="675"></figure>
+      <div class="bt-body">
+{m['body']}
+      </div>
+      <div class="bt-src"><b>Nguồn tham khảo</b><ul>{src}</ul>
+        <p>Bài do PrimeBDS tổng hợp, viết lại và bình luận từ các nguồn trên. Số liệu theo nguồn tại thời điểm đăng, có thể đã thay đổi.</p></div>
+      <div class="bt-tags">{tags}</div>
+      <div class="bt-share"><span>Chia sẻ:</span>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={e(url)}" target="_blank" rel="noopener">Facebook</a>
+        <button type="button" data-copy="{e(url)}">Sao chép link</button></div>
+      <div class="bt-cta"><div><b>Cần tư vấn mua nhà theo tin mới?</b><span><b data-agent="name"></b> – 15 năm trong nghề, tư vấn độc lập dự án TP.HCM &amp; Đồng Nai.</span></div>
+        <a class="btn btn-gold" href="dang-ky.html">Đăng ký tư vấn</a><a class="btn btn-ghost" data-zalo>Nhắn Zalo</a></div>
+    </article>
+    <aside class="bt-side">
+      {rel}
+      <div class="bt-side-box bt-proj"><h4>Dự án đang tư vấn</h4>
+        <a href="bcons-central-park.html">Bcons Central Park · Biên Hòa</a><a href="conic-boulevard.html">Conic Boulevard · Tân Nhựt</a>
+        <a href="bcons-riverside.html">Bcons Riverside · Quận 8</a><a href="norton-park.html">Norton Park · Thuận Giao</a></div>
+    </aside>
+  </div>
+</main>
+"""
+    js = '<script>document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.copy);b.textContent="Đã sao chép ✓"}catch(_){}})</script>'
+    return h + body + foot(js)
+
+
+# ---------------------------------------------------------------- trang danh sách
+def page_list(allm):
+    today = now_vn()
+    jl = ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": "Bản tin bất động sản PrimeBDS",
+             "url": SITE + "/ban-tin.html", "inLanguage": "vi",
+             "hasPart": [{"@type": "NewsArticle", "headline": m["title"], "url": url_of(m),
+                          "datePublished": m["_dt"].isoformat()} for m in allm[:20]]})
+    img = f"{SITE}/{img_of(allm[0])}" if allm else f"{SITE}/assets/img/cn-boulevard.jpg"
+    h = HEAD.format(title="Bản tin bất động sản hôm nay: thị trường, chính sách, hạ tầng · PrimeBDS",
+                    desc="Bản tin bất động sản cập nhật 3 lần mỗi ngày (7h, 11h, 16h): thị trường nhà đất TP.HCM, Đồng Nai, chính sách – pháp lý, lãi suất vay mua nhà, hạ tầng – quy hoạch. PrimeBDS tổng hợp, có dẫn nguồn.",
+                    url=SITE + "/ban-tin.html", ogtype="website", image=img, site=SITE, jsonld=jl)
+    tabs = '<button class="on" data-f="all">Tất cả</button>' + "".join(
+        f'<button data-f="{k}" style="--c:{v[1]}">{e(v[0])}</button>' for k, v in CATS.items())
+    if allm:
+        lead = allm[0]; sec = allm[1:4]; rest = allm[4:60]
+        top = (f'<div class="bt-top">{card(lead, "bt-lead", True, False)}'
+               f'<div class="bt-sec">{"".join(card(x, "bt-mini", False, False) for x in sec)}</div></div>')
+        lst = "".join(card(x) for x in rest) or '<p class="bt-empty">Các tin tiếp theo sẽ lên lúc 7h, 11h và 16h mỗi ngày.</p>'
+    else:
+        top = ""; lst = '<p class="bt-empty">Bản tin đầu tiên sẽ lên lúc 7h sáng.</p>'
+    counts = {k: sum(1 for m in allm if m["category"] == k) for k in CATS}
+    side_cats = "".join(f'<a href="ban-tin.html#{k}" data-jump="{k}"><i style="background:{v[1]}"></i>{e(v[0])}<b>{counts[k]}</b></a>'
+                        for k, v in CATS.items())
+    body = f"""
+<section class="bt-mast">
+  <div class="container">
+    <p class="bt-date">{THU[today.weekday()]}, {today:%d/%m/%Y} · Cập nhật 7h – 11h – 16h hằng ngày</p>
+    <h1>Bản tin <em>Bất động sản</em></h1>
+    <p class="bt-lede">Thị trường, chính sách, lãi suất và hạ tầng — tổng hợp có dẫn nguồn, kèm góc nhìn của người làm nghề 15 năm.</p>
+  </div>
+</section>
+<nav class="bt-tabs"><div class="container">{tabs}</div></nav>
+<main class="container bt-home">
+  {top}
+  <div class="bt-cols">
+    <section class="bt-list" id="bt-list"><h2 class="bt-h">Tin mới nhất</h2>{lst}
+      <p class="bt-more"><a href="ban-tin/luu-tru.html">Xem tất cả bản tin theo tháng →</a></p></section>
+    <aside class="bt-side">
+      <div class="bt-side-box"><h4>Chuyên mục</h4><div class="bt-catlist">{side_cats}</div></div>
+      <div class="bt-side-box bt-proj"><h4>Dự án đang tư vấn</h4>
+        <a href="bcons-central-park.html">Bcons Central Park · Biên Hòa</a><a href="conic-boulevard.html">Conic Boulevard · Tân Nhựt</a>
+        <a href="bcons-riverside.html">Bcons Riverside · Quận 8</a><a href="norton-park.html">Norton Park · Thuận Giao</a></div>
+      <div class="bt-side-box bt-ask"><h4>Hỏi nhanh chuyên gia</h4><p>Tin này ảnh hưởng gì đến căn anh/chị định mua? Nhắn để được phân tích riêng.</p>
+        <a class="btn btn-gold" href="dang-ky.html">Đăng ký tư vấn</a></div>
+    </aside>
+  </div>
+</main>
+"""
+    js = """<script>
+(function(){var bs=document.querySelectorAll('.bt-tabs button'),items=document.querySelectorAll('.bt-home [data-cat]');
+function f(c){bs.forEach(function(b){b.classList.toggle('on',b.dataset.f===c)});
+ document.querySelector('.bt-top')&&(document.querySelector('.bt-top').style.display=c==='all'?'':'none');
+ items.forEach(function(i){if(i.closest('.bt-top'))return;i.style.display=(c==='all'||i.dataset.cat===c)?'':'none'});}
+bs.forEach(function(b){b.onclick=function(){f(b.dataset.f);history.replaceState(null,'',b.dataset.f==='all'?location.pathname:'#'+b.dataset.f)}});
+document.querySelectorAll('[data-jump]').forEach(function(a){a.onclick=function(ev){ev.preventDefault();f(a.dataset.jump);document.getElementById('bt-list').scrollIntoView({behavior:'smooth'})}});
+var h=location.hash.slice(1);if(h&&document.querySelector('.bt-tabs [data-f="'+h+'"]')){f(h);items.forEach(function(i){if(i.closest('.bt-top'))i.style.display=i.dataset.cat===h?'':'none'});document.querySelector('.bt-top')&&(document.querySelector('.bt-top').style.display='none');}
+})();</script>"""
+    return h + body + foot(js)
+
+
+def page_archive(allm):
+    groups = {}
+    for m in allm: groups.setdefault(m["_dt"].strftime("%m/%Y"), []).append(m)
+    h = HEAD.format(title="Lưu trữ bản tin bất động sản · PrimeBDS", desc="Toàn bộ bản tin bất động sản PrimeBDS theo tháng: thị trường, chính sách – pháp lý, lãi suất, hạ tầng – quy hoạch.",
+                    url=SITE + "/ban-tin/luu-tru.html", ogtype="website", image=f"{SITE}/assets/img/cn-boulevard.jpg", site=SITE, jsonld="")
+    secs = ""
+    for k, ms in groups.items():
+        li = "".join(f'<li><time>{m["_dt"]:%d/%m %H:%M}</time><span class="bt-cat" style="--c:{CATS[m["category"]][1]}">{e(CATS[m["category"]][0])}</span>'
+                     f'<a href="ban-tin/{m["id"]}.html">{e(m["title"])}</a></li>' for m in ms)
+        secs += f'<h2 class="bt-h">Tháng {k}</h2><ul class="bt-arch">{li}</ul>'
+    body = f"""
+<section class="bt-mast"><div class="container"><p class="bt-date"><a href="ban-tin.html">← Bản tin</a></p><h1>Lưu trữ <em>bản tin</em></h1></div></section>
+<main class="container bt-home">{secs or '<p class="bt-empty">Chưa có bài.</p>'}</main>
+"""
+    return h + body + foot()
+
+
+def rss(allm):
+    items = "".join(
+        f"<item><title>{xesc(m['title'])}</title><link>{url_of(m)}</link><guid>{url_of(m)}</guid>"
+        f"<pubDate>{m['_dt'].strftime('%a, %d %b %Y %H:%M:%S +0700')}</pubDate><category>{xesc(CATS[m['category']][0])}</category>"
+        f"<description>{xesc(m['summary'])}</description></item>" for m in allm[:40])
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>Bản tin bất động sản PrimeBDS</title>'
+            f"<link>{SITE}/ban-tin.html</link><description>Bản tin bất động sản cập nhật 7h, 11h, 16h mỗi ngày</description>"
+            f"<language>vi</language>{items}</channel></rss>\n")
+
+
+def home_block(allm):
+    if not allm: return ""
+    lead = allm[0]; rest = allm[1:5]
+    return f"""<!-- BANTIN:START -->
+<section class="section bt-homeblock" id="ban-tin">
+  <div class="container">
+    <div class="section-head"><div><span class="eyebrow">Bản tin bất động sản</span><h2 class="reveal">Tin mới trong ngày</h2></div>
+      <a class="btn btn-dark" href="ban-tin.html">Xem tất cả bản tin →</a></div>
+    <div class="bt-hb">{card(lead, "bt-lead", True)}<div class="bt-sec">{"".join(card(x, "bt-mini", False) for x in rest)}</div></div>
+  </div>
+</section>
+<!-- BANTIN:END -->"""
+
+
+def patch_index(block):
+    p = os.path.join(ROOT, "index.html"); s = open(p, encoding="utf-8").read()
+    if "<!-- BANTIN:START -->" in s:
+        s = re.sub(r"<!-- BANTIN:START -->.*?<!-- BANTIN:END -->", lambda _: block, s, flags=re.S)
+    elif block:
+        anchor = '<section class="section" id="bai-viet"'
+        if anchor not in s: anchor = "<!-- CONTACT -->"
+        s = s.replace(anchor, block + "\n\n" + anchor, 1)
+    if "assets/bantin.css" not in s:
+        s = s.replace('<link rel="stylesheet" href="assets/style.css?v=5">',
+                      '<link rel="stylesheet" href="assets/style.css?v=5">\n<link rel="stylesheet" href="assets/bantin.css?v=1">', 1)
+    open(p, "w", encoding="utf-8").write(s)
+
+
+def patch_sitemap(allm):
+    p = os.path.join(ROOT, "sitemap.xml"); s = open(p, encoding="utf-8").read()
+    s = re.sub(r"\s*<url>\s*<loc>https://primebds\.com/ban-tin[^<]*</loc>.*?</url>", "", s, flags=re.S)
+    today = now_vn().strftime("%Y-%m-%d")
+    add = f"\n  <url><loc>{SITE}/ban-tin.html</loc><lastmod>{today}</lastmod><changefreq>hourly</changefreq><priority>0.8</priority></url>"
+    for m in allm:
+        lm = (parse_dt(m["modified"]) if m.get("modified") else m["_dt"]).strftime("%Y-%m-%d")
+        add += f"\n  <url><loc>{url_of(m)}</loc><lastmod>{lm}</lastmod><priority>0.6</priority></url>"
+    s = s.replace("</urlset>", add + "\n</urlset>")
+    open(p, "w", encoding="utf-8").write(s)
+    import xml.dom.minidom; xml.dom.minidom.parseString(s.encode())  # phải là XML hợp lệ
+
+
+def load_all():
+    os.makedirs(SRC, exist_ok=True)
+    ms, bad = [], 0
+    for f in sorted(os.listdir(SRC)):
+        if not f.endswith(".html"): continue
+        try:
+            m = load(os.path.join(SRC, f)); errs = check(m)
+        except Exception as x:
+            m, errs = None, [str(x)]
+        if errs:
+            bad += 1; print(f"✗ {f}"); [print("   -", x) for x in errs]
+        else:
+            m["_dt"] = parse_dt(m["published"]); ms.append(m)
+            print(f"✓ {f} ({m['_words']} từ)")
+    ms = [m for m in ms if m["_dt"] <= now_vn() + dt.timedelta(minutes=90)]  # không đăng bài hẹn quá xa
+    ms.sort(key=lambda m: m["_dt"], reverse=True)
+    return ms, bad
+
+
+def build():
+    allm, bad = load_all()
+    if bad: sys.exit(f"Có {bad} bài lỗi – sửa rồi chạy lại (chưa ghi gì).")
+    os.makedirs(OUT, exist_ok=True)
+    keep = {m["id"] for m in allm}
+    for f in os.listdir(OUT):  # dọn trang của bài nguồn đã xoá
+        if f.endswith(".html") and f != "luu-tru.html" and f[:-5] not in keep: os.remove(os.path.join(OUT, f))
+    for m in allm:
+        cover(m)
+        open(os.path.join(OUT, m["id"] + ".html"), "w", encoding="utf-8").write(page_article(m, allm))
+    open(os.path.join(ROOT, "ban-tin.html"), "w", encoding="utf-8").write(page_list(allm))
+    open(os.path.join(OUT, "luu-tru.html"), "w", encoding="utf-8").write(page_archive(allm))
+    open(os.path.join(OUT, "rss.xml"), "w", encoding="utf-8").write(rss(allm))
+    patch_index(home_block(allm))
+    patch_sitemap(allm)
+    # kiểm tra lại HTML sinh ra
+    for f in ["ban-tin.html"] + [f"ban-tin/{m['id']}.html" for m in allm]:
+        t = TagCheck(); t.VOID = TagCheck.VOID | {"base"}
+        t.feed(open(os.path.join(ROOT, f), encoding="utf-8").read())
+        for js in re.findall(r'<script type="application/ld\+json">(.*?)</script>', open(os.path.join(ROOT, f), encoding="utf-8").read(), re.S):
+            json.loads(js)
+    print(f"Đã dựng {len(allm)} bài → ban-tin.html, ban-tin/, assets/bantin/, rss.xml, index.html, sitemap.xml")
+
+
+if __name__ == "__main__":
+    try: sys.stdout.reconfigure(encoding="utf-8")
+    except Exception: pass
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "build"
+    if cmd == "check":
+        _, bad = load_all(); sys.exit(1 if bad else 0)
+    elif cmd == "build":
+        build()
+    elif cmd == "new":
+        t = " ".join(sys.argv[2:]) or "tieu de"
+        print(f"{now_vn():%Y-%m-%d-%H%M}-{slugify(t)}")
+    else:
+        print(__doc__)
