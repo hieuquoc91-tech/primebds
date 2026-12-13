@@ -442,5 +442,29 @@
   "title": "File:Chợ Thủ Dầu Một 1.jpg",
   "w": 1600,
   "want": "Thu Dau Mot Binh Duong city"
+ },
+ "2026-12-13-1600-nha-pho-mat-tien-tphcm-giam-gia-bai-toan-dong-tien-cho-thue#0": {
+  "author": "Sgnpkd",
+  "file": "assets/bantin/anh/2026-12-13-1600-1-ho-chi-minh-city-street-shophouses.jpg",
+  "h": 1200,
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Shophouses_in_Cholon.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Shophouses in Cholon.jpg",
+  "w": 1600,
+  "want": "Ho Chi Minh City street shophouses"
+ },
+ "2026-12-13-1600-nha-pho-mat-tien-tphcm-giam-gia-bai-toan-dong-tien-cho-thue#1": {
+  "author": "Matti Blume",
+  "file": "assets/bantin/anh/2026-12-13-1600-2-ho-chi-minh-city-district-3-street.jpg",
+  "h": 1198,
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:District_3,_Ho_Chi_Minh_(LRM_20230822_101244).jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:District 3, Ho Chi Minh (LRM 20230822 101244).jpg",
+  "w": 1600,
+  "want": "Ho Chi Minh City District 3 street"
  }
 }
