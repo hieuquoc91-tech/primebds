@@ -466,5 +466,29 @@
   "title": "File:District 3, Ho Chi Minh (LRM 20230822 101244).jpg",
   "w": 1600,
   "want": "Ho Chi Minh City District 3 street"
+ },
+ "2026-12-14-0700-diem-tin-sang-14-12-lai-tha-noi-van-phong-linh-hoat-co-phieu-bds#1": {
+  "author": "Tran Van Ngoc",
+  "file": "assets/bantin/anh/2026-12-14-0700-2-ho-chi-minh-city-district-1-office-build.jpg",
+  "h": 720,
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City_Skyline_at_Night.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Ho Chi Minh City Skyline at Night.jpg",
+  "w": 1366,
+  "want": "Ho Chi Minh City District 1 office buildings"
+ },
+ "2026-12-14-0700-diem-tin-sang-14-12-lai-tha-noi-van-phong-linh-hoat-co-phieu-bds#2": {
+  "author": "Vyacheslav Argenberg",
+  "file": "assets/bantin/anh/2026-12-14-0700-3-hoan-kiem-lake-hanoi.jpg",
+  "h": 1067,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Hanoi,_Vietnam,_Hoan_Kiem_Lake.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Hanoi, Vietnam, Hoan Kiem Lake.jpg",
+  "w": 1600,
+  "want": "Hoan Kiem Lake Hanoi"
  }
 }
