@@ -84,3 +84,8 @@
 .pl-docimg img{width:100%;border-radius:8px;cursor:zoom-in;display:block}
 .pl-docimg figcaption{font-size:.84rem;color:var(--muted);margin-top:8px}
 @media (max-width:820px){.pl-gal{grid-template-columns:1fr 1fr}.pl-vid{grid-template-columns:1fr}.pl-vid video{max-width:340px}.pl-docimg{grid-template-columns:1fr}}
+.gh-rent{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:-10px 0 26px}
+.gh-rent-h{align-self:center;font-weight:700;color:#1f8fb8;font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;margin-right:4px}
+.gh-rent a{display:flex;flex-direction:column;gap:2px;padding:10px 16px;border-radius:14px;background:#eef7fb;border:1px solid #cde6f1;color:var(--navy);font-size:.86rem;line-height:1.25}
+.gh-rent a span{font-family:var(--serif);font-weight:700;color:#1f8fb8;font-size:1.05rem}
+.gh-rent a:hover{background:#dff0f8}

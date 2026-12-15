@@ -4,13 +4,13 @@
   "ngay": "2026-12-15",
   "loai": "thue",
   "con": true,
-  "tieu_de": "Cho thuê căn 2PN 84 m² – tầng 2",
+  "tieu_de": "Cho thuê 2PN 84 m² – nhà trống, bao phí quản lý 1 năm",
   "tinh_trang": "hoan-thien",
-  "gia": "6,5 triệu",
+  "gia": "từ 6,5 triệu",
   "tang": "Tầng 2",
   "dien_tich": 84,
   "phong_ngu": 2,
-  "mo_ta": "Căn đã hoàn thiện: sàn đá bóng, tủ bếp, thiết bị vệ sinh. Tầng thấp, có ban công nhìn công viên nội khu. Dọn vào ở ngay.",
+  "mo_ta": "Giá từ 6,5 triệu/tháng, đã bao phí quản lý 1 năm. Nhà trống, đã hoàn thiện cơ bản (sàn đá bóng, tủ bếp, thiết bị vệ sinh). Ảnh: căn tầng 2.",
   "anh": [
    "assets/gio-hang/2026-12-15-thue-84-1.jpg",
    "assets/gio-hang/2026-12-15-thue-84-2.jpg",
@@ -21,6 +21,29 @@
    "assets/gio-hang/2026-12-15-thue-84-7.jpg",
    "assets/gio-hang/2026-12-15-thue-84-8.jpg"
   ]
+ },
+ {
+  "id": "2026-12-15-thue-89",
+  "ngay": "2026-12-15",
+  "loai": "thue",
+  "con": true,
+  "tieu_de": "Cho thuê 89 m² – 3 máy lạnh",
+  "dien_tich": 89,
+  "gia": "8 triệu",
+  "tinh_trang": "hoan-thien",
+  "mo_ta": "Căn 89 m² có sẵn 3 máy lạnh, giá 8 triệu/tháng. Nhắn Zalo để nhận ảnh và hẹn xem nhà."
+ },
+ {
+  "id": "2026-12-15-thue-114",
+  "ngay": "2026-12-15",
+  "loai": "thue",
+  "con": true,
+  "tieu_de": "Cho thuê 3PN 114 m² – nhà trống",
+  "gia": "7,5 triệu",
+  "mo_ta": "Căn 3 phòng ngủ 114 m², nhà trống, giá 7,5 triệu/tháng. Nhắn Zalo để nhận danh sách căn trống và hẹn xem nhà.",
+  "dien_tich": 114,
+  "phong_ngu": 3,
+  "tinh_trang": "hoan-thien"
  },
  {
   "id": "2026-12-15-ban-84-4",
@@ -165,16 +188,5 @@
    "assets/gio-hang/2026-12-15-ban-114-3.jpg",
    "assets/gio-hang/2026-12-15-ban-114-4.jpg"
   ]
- },
- {
-  "id": "2026-11-21-thue-114",
-  "ngay": "2026-11-21",
-  "loai": "thue",
-  "con": true,
-  "tieu_de": "Cho thuê căn 3PN 114 m²",
-  "gia": "8 triệu",
-  "mo_ta": "Giá thuê tham khảo căn 114 m² theo giỏ hàng ngày 21/11. Nhắn Zalo để nhận danh sách căn trống và lịch xem nhà.",
-  "dien_tich": 114,
-  "phong_ngu": 3
  }
 ]

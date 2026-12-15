@@ -93,6 +93,9 @@ def block_conic(items):
     last = max((x.get("ngay", "") for x in items), default="")
     n_ban = sum(1 for x in items if x["loai"] == "ban" and x.get("con", True))
     n_thue = sum(1 for x in items if x["loai"] == "thue" and x.get("con", True))
+    rent = "".join(f'<a href="#can-{e(x["id"])}"><b>{e(x.get("tieu_de", "").replace("Cho thuê ", ""))}</b><span>{e(x.get("gia", ""))}{"" if "tháng" in x.get("gia", "") else "/tháng"}</span></a>'
+                   for x in items if x["loai"] == "thue" and x.get("con", True))
+    rent = f'<div class="gh-rent"><span class="gh-rent-h">Tuỳ chọn thuê</span>{rent}</div>' if rent else ""
     cards = "\n".join(card(x, i > 1) for i, x in enumerate(items)) or '<p class="gh-empty">Giỏ hàng đang cập nhật – gọi/nhắn Zalo để nhận danh sách căn mới nhất.</p>'
     return f"""<!-- GIOHANG:START -->
 <section class="section gh-sec" id="gio-hang">
@@ -106,6 +109,7 @@ def block_conic(items):
       <button class="active" data-gh="all">Tất cả</button><button data-gh="ban">Đang bán</button><button data-gh="thue">Cho thuê</button>
       <button data-gh="tho">Nhà thô</button><button data-gh="dang-hoan-thien">Đang hoàn thiện</button><button data-gh="hoan-thien">Đã hoàn thiện</button>
     </div>
+    {rent}
     <div class="gh-grid">
 {cards}
     </div>
