@@ -11,7 +11,7 @@ Lệnh:
   python _tools/gio_hang.py them --loai ban --dt 84 --pn 2 --gia "2,5 tỷ" \
         --tinh-trang hoan-thien --phap-ly so-hong --khu "Khối B" --tang "Tầng trung" --huong "Đông Nam" \
         --mo-ta "Căn góc, view đại lộ hàng cọ" --video "D:/clip.mp4" --anh "D:/1.jpg" "D:/2.jpg" [--ngay 2026-12-15]
-      → nén video (720p, H.264) + ảnh (1400px), thêm căn vào đầu danh sách rồi build.
+      → nén video (720p, H.264, tối đa 90 giây) + ảnh (1400px), thêm căn vào đầu danh sách rồi build.
 
   python _tools/gio_hang.py xong <id>      → đánh dấu đã bán / đã cho thuê (xuống cuối, mờ đi)
   python _tools/gio_hang.py xoa <id>       → xoá hẳn căn khỏi giỏ hàng
@@ -146,6 +146,8 @@ def patch(path, tag, block):
 
 
 def build():
+    try: sys.stdout.reconfigure(encoding="utf-8")
+    except Exception: pass
     items = load()
     for i, x in enumerate(items): x["_n"] = len(items) - i     # cùng ngày: căn thêm sau đứng trước
     patch("conic-boulevard.html", "GIOHANG", block_conic(items))
@@ -157,7 +159,7 @@ def build():
 def put_video(src, cid):
     os.makedirs(MEDIA, exist_ok=True)
     out = f"assets/gio-hang/{cid}.mp4"; poster = f"assets/gio-hang/{cid}.jpg"
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-vf",
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", src, "-t", "90", "-vf",
                     "scale='if(gt(iw,ih),min(1280,iw),-2)':'if(gt(iw,ih),-2,min(1280,ih))'",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "28", "-maxrate", "2500k", "-bufsize", "5000k",
                     "-c:a", "aac", "-b:a", "80k", "-ac", "1", "-movflags", "+faststart", os.path.join(ROOT, out)], check=True)
@@ -170,6 +172,9 @@ def put_video(src, cid):
 
 def put_image(src, cid, k):
     from PIL import Image, ImageOps
+    try:
+        import pillow_heif; pillow_heif.register_heif_opener()   # ảnh iPhone .HEIC
+    except ImportError: pass
     os.makedirs(MEDIA, exist_ok=True)
     im = ImageOps.exif_transpose(Image.open(src)).convert("RGB")
     im.thumbnail((1400, 1400))
