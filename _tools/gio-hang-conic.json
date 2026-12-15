@@ -67,12 +67,22 @@
   "ngay": "2026-12-15",
   "loai": "ban",
   "con": true,
-  "tieu_de": "Căn hoàn thiện 89 m² – tầng 9",
-  "tinh_trang": "hoan-thien",
+  "tieu_de": "Căn 89 m² đang hoàn thiện – tầng 9",
+  "tinh_trang": "dang-hoan-thien",
   "gia": "3,1 tỷ",
   "tang": "Tầng 9",
-  "mo_ta": "Giá 3,1 tỷ đã bao thuế phí. Căn đã hoàn thiện, nhận nhà ở ngay.",
-  "dien_tich": 89
+  "mo_ta": "Giá 3,1 tỷ đã bao thuế phí. Căn đang thi công hoàn thiện (video quay ngày 14/12): đã lát sàn, đóng trần, lắp cửa; ban công tầng 9 nhìn sông và thành phố.",
+  "dien_tich": 89,
+  "video": "assets/gio-hang/can-89m2-tang9.mp4",
+  "poster": "assets/gio-hang/can-89m2-tang9.jpg",
+  "anh": [
+   "assets/gio-hang/can-89m2-tang9-1.jpg",
+   "assets/gio-hang/can-89m2-tang9-2.jpg",
+   "assets/gio-hang/can-89m2-tang9-3.jpg",
+   "assets/gio-hang/can-89m2-tang9-4.jpg",
+   "assets/gio-hang/can-89m2-tang9-5.jpg",
+   "assets/gio-hang/can-89m2-tang9-6.jpg"
+  ]
  },
  {
   "id": "2026-12-15-ban-114-2",
