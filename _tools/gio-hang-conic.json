@@ -1,0 +1,48 @@
+[
+ {
+  "id": "2026-11-21-ban-84",
+  "ngay": "2026-11-21",
+  "loai": "ban",
+  "con": true,
+  "tieu_de": "Bán căn 2PN 84 m² – giá đáy",
+  "gia": "2,5 tỷ",
+  "mo_ta": "Mức giá thấp nhất trong giỏ hàng ngày 21/11. Video cập nhật giỏ hàng quay thực tế tại dự án.",
+  "dien_tich": 84,
+  "phong_ngu": 2,
+  "video": "assets/gio-hang/2026-11-21-ban-84.mp4",
+  "poster": "assets/gio-hang/2026-11-21-ban-84.jpg"
+ },
+ {
+  "id": "2026-11-21-ban-114",
+  "ngay": "2026-11-21",
+  "loai": "ban",
+  "con": true,
+  "tieu_de": "Bán căn 3PN 114 m²",
+  "gia": "3,5 tỷ",
+  "mo_ta": "Giá bán căn 114 m² theo giỏ hàng ngày 21/11.",
+  "dien_tich": 114,
+  "phong_ngu": 3
+ },
+ {
+  "id": "2026-11-21-thue-84",
+  "ngay": "2026-11-21",
+  "loai": "thue",
+  "con": true,
+  "tieu_de": "Cho thuê căn 2PN 84 m²",
+  "gia": "6–6,5 triệu",
+  "mo_ta": "Giá thuê tham khảo căn 84 m² theo giỏ hàng ngày 21/11.",
+  "dien_tich": 84,
+  "phong_ngu": 2
+ },
+ {
+  "id": "2026-11-21-thue-114",
+  "ngay": "2026-11-21",
+  "loai": "thue",
+  "con": true,
+  "tieu_de": "Cho thuê căn 3PN 114 m²",
+  "gia": "8 triệu",
+  "mo_ta": "Giá thuê tham khảo căn 114 m² theo giỏ hàng ngày 21/11. Nhắn Zalo để nhận danh sách căn trống và lịch xem nhà.",
+  "dien_tich": 114,
+  "phong_ngu": 3
+ }
+]
