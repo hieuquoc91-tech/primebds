@@ -1,5 +1,25 @@
 [
  {
+  "id": "2026-12-16-ban-89",
+  "ngay": "2026-12-16",
+  "loai": "ban",
+  "con": true,
+  "tieu_de": "Căn 89 m² đang hoàn thiện – tầng 8",
+  "tinh_trang": "dang-hoan-thien",
+  "gia": "3,1 tỷ",
+  "tang": "Tầng 8",
+  "mo_ta": "Giá 3,1 tỷ. Căn đang hoàn thiện (video quay ngày 16/12): đã lát sàn gạch vân đá bóng, đóng trần thạch cao với đèn âm trần, lắp tủ bếp mặt đá và cửa gỗ, đang vệ sinh để bàn giao. Nhắn Zalo để hẹn lịch xem nhà.",
+  "dien_tich": 89,
+  "video": "assets/gio-hang/2026-12-16-ban-89.mp4",
+  "poster": "assets/gio-hang/2026-12-16-ban-89.jpg",
+  "anh": [
+   "assets/gio-hang/2026-12-16-ban-89-1.jpg",
+   "assets/gio-hang/2026-12-16-ban-89-2.jpg",
+   "assets/gio-hang/2026-12-16-ban-89-3.jpg",
+   "assets/gio-hang/2026-12-16-ban-89-4.jpg"
+  ]
+ },
+ {
   "id": "2026-12-15-thue-84",
   "ngay": "2026-12-15",
   "loai": "thue",
