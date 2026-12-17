@@ -180,4 +180,38 @@
     ok.style.display = "block";
     if (sent) form.reset();
   }));
+
+  /* ---- Báo có người vào web (Apps Script → email) ----
+     Mỗi lượt vào chỉ báo 1 lần. Bỏ qua bot và máy của chủ web
+     (mở primebds.com/?toi=1 một lần trên máy mình; ?toi=0 để bật lại). */
+  (() => {
+    const url = A.visitEndpoint;
+    if (!url) return;
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.has("toi")) {
+        if (q.get("toi") === "0") localStorage.removeItem("primebds_toi");
+        else localStorage.setItem("primebds_toi", "1");
+      }
+      if (localStorage.getItem("primebds_toi")) return;
+      if (navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|headless|preview|facebookexternalhit|inspectiontool/i.test(navigator.userAgent)) return;
+      if (sessionStorage.getItem("primebds_visit")) return;
+      sessionStorage.setItem("primebds_visit", "1");
+      const n = (+localStorage.getItem("primebds_n") || 0) + 1;
+      localStorage.setItem("primebds_n", n);
+      const d = new URLSearchParams({
+        page: location.pathname + location.search,
+        title: document.title,
+        ref: document.referrer,
+        utm: q.get("utm_source") || "",
+        lan: n,
+        mobile: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "1" : "0",
+        screen: screen.width + "x" + screen.height,
+        lang: navigator.language || "",
+        ua: navigator.userAgent
+      });
+      if (!(navigator.sendBeacon && navigator.sendBeacon(url, d)))
+        fetch(url, { method: "POST", mode: "no-cors", body: d, keepalive: true }).catch(() => {});
+    } catch (_) {}
+  })();
 })();

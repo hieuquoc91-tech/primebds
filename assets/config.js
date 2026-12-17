@@ -25,5 +25,9 @@ window.AGENT = {
 
   /* Form đăng ký khách: dán link Google Apps Script (xem HUONG-DAN-FORM.txt).
      Để trống thì khách vẫn đăng ký được nhưng dữ liệu chỉ hiện nút gọi/Zalo. */
-  leadEndpoint: "https://script.google.com/macros/s/AKfycbyaFx7H7M_tGTrjdRvAl0n95N91t5ZATPTWmA0wZRv6UcLodMnlxBFfnkfY_hL-pSYV/exec"
+  leadEndpoint: "https://script.google.com/macros/s/AKfycbyaFx7H7M_tGTrjdRvAl0n95N91t5ZATPTWmA0wZRv6UcLodMnlxBFfnkfY_hL-pSYV/exec",
+
+  /* Báo email mỗi khi có người vào web: dán link Apps Script "Thông báo truy cập"
+     (xem _tools/thong-bao-truy-cap/HUONG-DAN.md). Để trống = tắt. */
+  visitEndpoint: ""
 };
