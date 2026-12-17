@@ -29,5 +29,5 @@ window.AGENT = {
 
   /* Báo email mỗi khi có người vào web: dán link Apps Script "Thông báo truy cập"
      (xem _tools/thong-bao-truy-cap/HUONG-DAN.md). Để trống = tắt. */
-  visitEndpoint: ""
+  visitEndpoint: "https://script.google.com/macros/s/AKfycbwieCdSM7oXbzItPNG8QhAbjTa71X5vZo5QPYHdI14_ZKwe2aJ-GtumzUm6bLXGmUWicQ/exec"
 };
