@@ -551,6 +551,18 @@
   "w": 1600,
   "want": "District 10 Ho Chi Minh City street"
  },
+ "2026-12-16-1600-boi-thuong-dat-metro-binh-duong-suoi-tien-di-an-tam-tinh#1": {
+  "author": "Lam Tr Th",
+  "file": "assets/bantin/anh/2026-12-16-1600-2-di-an-binh-duong-vietnam-street.jpg",
+  "h": 1067,
+  "license": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:B%C3%ACnh_An,_Di_An,_Binh_Duong,_Vietnam_-_panoramio_(26).jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Bình An, Di An, Binh Duong, Vietnam - panoramio (26).jpg",
+  "w": 1600,
+  "want": "Di An Binh Duong Vietnam street"
+ },
  "2026-12-16-1600-boi-thuong-dat-metro-binh-duong-suoi-tien-di-an-tam-tinh#2": {
   "author": "Xuanphuocle",
   "file": "assets/bantin/anh/2026-12-16-1600-3-suoi-tien-metro-station-ho-chi-minh-city.jpg",
@@ -610,5 +622,17 @@
   "title": "File:Nguyen Huu Tho Street, HCM City.JPG",
   "w": 1600,
   "want": "Nguyen Huu Tho street Ho Chi Minh City"
+ },
+ "2026-12-17-1600-dong-nai-nha-o-xa-hoi-long-binh-1365-can-tien-do-46748-can#0": {
+  "author": "Gary Todd from Xinzheng, China",
+  "file": "assets/bantin/anh/2026-12-17-1600-1-bien-hoa-dong-nai-vietnam-city.jpg",
+  "h": 1067,
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Dong_Nai_River_in_Bien_Hoa_(15286968737).jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Dong Nai River in Bien Hoa (15286968737).jpg",
+  "w": 1600,
+  "want": "Bien Hoa Dong Nai Vietnam city"
  }
 }
