@@ -1,0 +1,65 @@
+<!--META
+{
+  "title": "Đất công nghiệp TP.HCM cũ 270 USD/m², cao hơn bình quân vùng 44%: chênh lệch chi phí tạm tính ra sao?",
+  "summary": "Giá thuê đất công nghiệp ở lõi TP.HCM cũ khoảng 270 USD/m², trong khi bình quân vùng sau sáp nhập khoảng 188 USD/m². Đặt số liệu từ hội thảo 15/12 và Avison Young cạnh nhau, tạm tính chênh lệch chi phí và quỹ đất sạch.",
+  "category": "thi-truong",
+  "slot": "chieu",
+  "published": "2026-12-18T16:00:00+07:00",
+  "cover_title": "Giá đất công nghiệp TP.HCM",
+  "photos": [
+    {"q": "Saigon Hi-Tech Park Ho Chi Minh City", "alt": "Khu Công nghệ cao TP.HCM nhìn từ bên ngoài"},
+    {"q": "industrial park factory buildings Vietnam", "alt": "Nhà xưởng trong một khu công nghiệp ở Việt Nam"},
+    {"q": "container trucks industrial zone Binh Duong Vietnam", "alt": "Xe container di chuyển trong khu công nghiệp ở phía Nam"}
+  ],
+  "tags": ["đất công nghiệp TP.HCM", "giá thuê đất khu công nghiệp", "bất động sản công nghiệp", "Khu Công nghệ cao", "Avison Young", "quỹ đất sạch"],
+  "sources": [
+    {"name": "VnExpress", "title": "Chi phí đất làm giảm lợi thế thu hút dự án công nghệ của TP HCM (15/12/2026)", "url": "https://vnexpress.net/chi-phi-dat-lam-giam-loi-the-thu-hut-du-an-cong-nghe-cua-tp-hcm-5156456.html"},
+    {"name": "Tuổi Trẻ", "title": "Bất động sản công nghiệp sẽ hưởng lợi từ Hiệp định thương mại Việt - Mỹ (17/12/2026)", "url": "https://tuoitre.vn/bat-dong-san-cong-nghiep-se-huong-loi-tu-hiep-dinh-thuong-mai-viet-my-100261217132009771.htm"}
+  ]
+}
+-->
+<p>Trong khi nhà ở vẫn chiếm phần lớn sự chú ý, đất công nghiệp đang trở thành một bài toán chi phí lớn của TP.HCM. Tại hội thảo ngày 15/12 về thu hút dự án công nghệ, các số liệu được đưa ra cho thấy giá thuê đất công nghiệp ở khu vực TP.HCM cũ cao hơn đáng kể so với bình quân toàn vùng sau sáp nhập. Hai ngày sau, số liệu quý 3 của Avison Young được Tuổi Trẻ dẫn lại cũng cho thấy phía Nam đang có mặt bằng giá chào thuê cao nhất cả nước. Bài phân tích chiều đặt các con số này cạnh nhau và tạm tính chênh lệch chi phí cho một doanh nghiệp thuê đất.</p>
+
+<h2>Giá thuê và tỷ lệ lấp đầy: hai bộ số liệu</h2>
+<p>Theo VnExpress, ông Mã Xuân Tuấn thuộc Trung tâm Nghiên cứu tư vấn đầu tư bất động sản TP.HCM, dẫn dữ liệu của Avison Young và các nguồn công khai, cho biết giá thuê đất công nghiệp ở TP.HCM cũ vào khoảng 270 USD/m², tỷ lệ lấp đầy 93%. Bình quân toàn vùng sau sáp nhập khoảng 188 USD/m², lấp đầy 70–73%.</p>
+<p>Tuổi Trẻ dẫn số liệu quý 3 của Avison Young Việt Nam, so sánh ba thị trường lớn:</p>
+<table>
+<tr><th>Khu vực</th><th>Nguồn cung đất công nghiệp</th><th>Giá chào thuê trung bình</th><th>Tỷ lệ lấp đầy</th></tr>
+<tr><td>TP.HCM (phía Nam)</td><td>25.000 ha</td><td>188 USD/m²/kỳ hạn</td><td>73%</td></tr>
+<tr><td>Hà Nội (phía Bắc)</td><td>27.500 ha</td><td>129 USD/m²/kỳ hạn</td><td>72%</td></tr>
+<tr><td>Đà Nẵng (miền Trung)</td><td>4.700 ha</td><td>121 USD/m²/kỳ hạn</td><td>87%</td></tr>
+</table>
+<p>Mức 188 USD/m² ở hai nguồn trùng nhau, tức là bình quân toàn vùng TP.HCM mới. Cùng nguồn Tuổi Trẻ, nhà xưởng và nhà kho xây sẵn ở phía Nam có tỷ lệ lấp đầy khoảng 92%. Điều này cho thấy nhu cầu thuê vẫn tốt ở phân khúc có sẵn hạ tầng, còn đất trống ở các khu mới phát triển thì lấp đầy chậm hơn.</p>
+
+<h2>Tạm tính chênh lệch cho một lô đất</h2>
+<p>Để hình dung, giả định một doanh nghiệp cần thuê lô đất công nghiệp và so sánh giữa mức giá ở lõi TP.HCM cũ với mức bình quân vùng. Phép tính chạy bằng python, chỉ tính tiền thuê đất theo đơn giá công bố, chưa gồm phí quản lý, thuế và chi phí xây nhà xưởng:</p>
+<table>
+<tr><th>Diện tích lô</th><th>Ở mức 270 USD/m²</th><th>Ở mức 188 USD/m²</th><th>Chênh lệch</th></tr>
+<tr><td>1 ha (10.000 m²)</td><td>khoảng 2,7 triệu USD</td><td>khoảng 1,88 triệu USD</td><td>khoảng 0,82 triệu USD</td></tr>
+<tr><td>5 ha (50.000 m²)</td><td>khoảng 13,5 triệu USD</td><td>khoảng 9,4 triệu USD</td><td>khoảng 4,1 triệu USD</td></tr>
+</table>
+<p>Kết quả tạm tính: giá ở lõi cao hơn bình quân vùng khoảng 43,6%, khớp với mức "khoảng 44%" được nêu tại hội thảo. Cũng theo VnExpress, Ban Quản lý Khu Công nghệ cao cho biết suất đầu tư bình quân các dự án ở đây là 20,96 triệu USD/ha. Đặt cạnh nhau, tiền thuê đất ở mức 270 USD/m² chỉ tương đương khoảng 13% suất đầu tư của một dự án công nghệ cao, nhưng với dự án ở mức suất đầu tư bình quân 8,5 triệu USD/ha của thành phố, tỷ lệ này lên khoảng 32%. Nói cách khác, chi phí đất đè nặng nhất lên các dự án có vốn trên mỗi ha thấp, đúng nhóm mà lõi đô thị khó giữ chân.</p>
+<p>Lưu ý: Tuổi Trẻ không nêu rõ độ dài "kỳ hạn" thuê, nên các con số trên là tổng tiền thuê cho cả kỳ chứ không phải theo năm.</p>
+
+<h2>Vì sao đất lõi đắt: quỹ đất mới gần như đứng yên</h2>
+<p>Phó chủ tịch UBND TP.HCM Trương Minh Huy Vũ cho biết khu vực TP.HCM cũ có hơn 3.000 ha đất công nghiệp nhưng gần 25 năm qua gần như không lập thêm khu công nghiệp mới. Theo ông, nếu chi phí giải phóng mặt bằng khoảng 2–3 triệu đồng/m², giá đất công nghiệp sau khi hoàn thiện hạ tầng có thể lên 5–7 triệu, thậm chí 10 triệu đồng/m². Quy đổi tạm tính, mức đó tương ứng khoảng 50–100 tỷ đồng cho mỗi ha.</p>
+<p>Về quy hoạch toàn vùng, các số liệu được ông Tuấn nêu như sau:</p>
+<ul>
+<li><b>Quy hoạch:</b> 105 khu chế xuất, khu công nghiệp, tổng diện tích hơn 50.288 ha.</li>
+<li><b>Đang hoạt động:</b> 58 khu, 22.410 ha, lấp đầy khoảng 80%. Tạm tính phần còn trống vào khoảng 4.500 ha.</li>
+<li><b>Chờ thành lập:</b> 38 khu, khoảng 23.018 ha.</li>
+<li><b>Quỹ đất sạch đang chuẩn bị:</b> khoảng 6.500–6.800 ha, tạm tính chỉ bằng 28–30% diện tích các khu đang chờ thành lập.</li>
+</ul>
+<p>Thành phố định hướng phát triển 11 khu công nghệ số tập trung và các khu công nghệ cao mới, trong đó có khu mở rộng khoảng 200 ha tại cù lao Long Phước. Đây là khu phải thu hồi, bồi thường và tái định cư trước khi làm hạ tầng.</p>
+
+<h2>Các đề xuất được đưa ra</h2>
+<ul>
+<li>Chuẩn bị đất sạch, hoàn tất hạ tầng trước khi mời doanh nghiệp; công bố bản đồ và tiến độ quỹ đất 6.500–6.800 ha.</li>
+<li>Công khai khung giá thuê, hệ số điều chỉnh và công thức cập nhật định kỳ trong hợp đồng.</li>
+<li>Gắn quyền sử dụng đất với cam kết tiến độ, vốn, việc làm và tỷ lệ nội địa hóa.</li>
+<li>Giữ đất công nghiệp đúng mục đích, hạn chế chuyển sang đất ở hoặc thương mại, kiểm soát việc giữ đất chờ tăng giá.</li>
+<li>Chọn dự án theo tinh thần "ít đất, nhiều giá trị, nhiều liên kết", như cách ông Tuấn diễn đạt.</li>
+</ul>
+<p>Ở chiều cầu, Tuổi Trẻ dẫn ý kiến ông David Jackson, Tổng giám đốc Avison Young Việt Nam và Campuchia, cho rằng bất động sản công nghiệp sẽ hưởng lợi từ Hiệp định thương mại đối ứng Việt Nam – Hoa Kỳ vừa hoàn tất đàm phán. Bài báo nêu vốn FDI đăng ký 11 tháng đầu năm 2026 đạt 58,11 tỷ USD, tăng 72,5% so với cùng kỳ; vốn thực hiện 26,80 tỷ USD, tăng 13,6%. Đây là nhận định của đơn vị tư vấn, mức độ hưởng lợi thực tế còn phụ thuộc vào việc hiệp định được triển khai thế nào.</p>
+
+<div class="goc-nhin"><h2>Góc nhìn PrimeBDS</h2><p>Khoảng cách giá thuê giữa lõi TP.HCM cũ và vùng vệ tinh cho thấy dòng sản xuất sẽ tiếp tục dịch ra các khu vực như Bình Dương cũ và Đồng Nai, kéo theo nhu cầu nhà ở cho chuyên gia và người lao động ở đó. Tuy vậy, nhu cầu thuê nhà quanh khu công nghiệp chỉ hình thành khi nhà máy thật sự hoạt động, nên người mua để cho thuê nên xem tỷ lệ lấp đầy và tiến độ hạ tầng của từng khu cụ thể thay vì chỉ dựa vào quy hoạch. Các phân tích thị trường khác có tại <a href="tin-tuc.html">mục Tin tức</a>.</p></div>
