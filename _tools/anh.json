@@ -731,6 +731,18 @@
   "w": 1600,
   "want": "Ho Chi Minh City Long Thanh Dau Giay Expressway"
  },
+ "2026-12-21-0700-diem-tin-sang-21-12-giu-gia-niem-yet-can-ho-2-3-ty-can-gio-len-phuong#0": {
+  "author": "DIAMOND BOULEVARD",
+  "file": "assets/bantin/anh/2026-12-21-0700-1-thuan-an-binh-duong-apartment-buildings.jpg",
+  "h": 675,
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:DIAMOND_BOULEVARD.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:DIAMOND BOULEVARD.jpg",
+  "w": 1200,
+  "want": "Thuan An Binh Duong apartment buildings"
+ },
  "2026-12-21-0700-diem-tin-sang-21-12-giu-gia-niem-yet-can-ho-2-3-ty-can-gio-len-phuong#2": {
   "author": "Gary Todd from Xinzheng, China",
   "file": "assets/bantin/anh/2026-12-21-0700-3-bien-hoa-dong-nai-city.jpg",
@@ -790,5 +802,17 @@
   "title": "Gold bullion bars",
   "w": 1600,
   "want": "gold bars bullion"
+ },
+ "2026-12-22-1600-can-ho-vung-ven-re-hon-1-ty-co-re-that-tam-tinh-chi-phi-di-lai#0": {
+  "author": "Huỳnh Thanh Huy, 17th Annual Photo Contest. Đăng tải bởi Bảo Khương 19",
+  "file": "assets/bantin/anh/2026-12-22-1600-1-ho-chi-minh-city-motorbike-traffic-rush.jpg",
+  "h": 1068,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:M%E1%BB%A9c_%C4%91%E1%BB%99_k%E1%BA%B9t_xe_kinh_ho%C3%A0ng_t%E1%BA%A1i_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Mức độ kẹt xe kinh hoàng tại Thành phố Hồ Chí Minh.jpg",
+  "w": 1600,
+  "want": "Ho Chi Minh City motorbike traffic rush hour"
  }
 }
