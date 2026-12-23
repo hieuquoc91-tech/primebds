@@ -119,6 +119,18 @@
   "w": 1600,
   "want": "Mui Ne beach Phan Thiet"
  },
+ "2026-12-07-1100-ha-noi-co-thap-86-tang-tay-ho-tay-von-23866-ty-dong#0": {
+  "author": "Deepak-nsk",
+  "file": "assets/bantin/anh/2026-12-07-1100-1-west-lake-hanoi-skyline.jpg",
+  "h": 1200,
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Dragon_boat_race_on_West_Lake,_Hanoi.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Dragon boat race on West Lake, Hanoi.jpg",
+  "w": 1600,
+  "want": "West Lake Hanoi skyline"
+ },
  "2026-12-07-1100-ha-noi-co-thap-86-tang-tay-ho-tay-von-23866-ty-dong#1": {
   "author": "Vuong Tri Binh",
   "file": "assets/bantin/anh/2026-12-07-1100-2-keangnam-hanoi-landmark-tower.jpg",
@@ -826,5 +838,53 @@
   "title": "File:Mức độ kẹt xe kinh hoàng tại Thành phố Hồ Chí Minh.jpg",
   "w": 1600,
   "want": "Ho Chi Minh City motorbike traffic rush hour"
+ },
+ "2026-12-23-0700-diem-tin-sang-23-12-ban-cat-lo-truoc-ban-giao-rach-ong-lon-studio#2": {
+  "author": "Édouard Vuillard",
+  "file": "assets/bantin/anh/2026-12-23-0700-3-small-studio-apartment-interior.jpg",
+  "h": 1002,
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:%C3%89douard_Vuillard,_Jos_and_Lucie_Hessel_in_the_Small_Salon,_Rue_de_Rivoli,_ca._1900%E2%80%931905.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Édouard Vuillard, Jos and Lucie Hessel in the Small Salon, Rue de Rivoli, ca. 1900–1905.jpg",
+  "w": 1600,
+  "want": "small studio apartment interior"
+ },
+ "2026-12-23-1600-xe-dien-trong-ham-chung-cu-quy-chuan-moi-nguoi-mua-can-hoi-gi#0": {
+  "author": "M.O. Stevens",
+  "file": "assets/bantin/anh/2026-12-23-1600-1-electric-vehicle-charging-station-parkin.jpg",
+  "h": 1071,
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0/",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=8675684",
+  "src": "Wikimedia",
+  "title": "Intermodal transit facility - Hillsboro, Oregon",
+  "w": 1600,
+  "want": "electric vehicle charging station parking garage"
+ },
+ "2026-12-23-1600-xe-dien-trong-ham-chung-cu-quy-chuan-moi-nguoi-mua-can-hoi-gi#1": {
+  "author": "Artsistra",
+  "file": "assets/bantin/anh/2026-12-23-1600-2-electric-scooter-charging.jpg",
+  "h": 1186,
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=131408235",
+  "src": "Wikimedia",
+  "title": "Different Electric Scooters in Long Beach, CA - 2023-3-15",
+  "w": 1600,
+  "want": "electric scooter charging"
+ },
+ "2026-12-23-1600-xe-dien-trong-ham-chung-cu-quy-chuan-moi-nguoi-mua-can-hoi-gi#2": {
+  "author": "Đặng Quốc Bửu",
+  "file": "assets/bantin/anh/2026-12-23-1600-3-ho-chi-minh-city-apartment-buildings.jpg",
+  "h": 1200,
+  "license": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Manor_Ho_Chi_Minh_-_panoramio_(1).jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:The Manor Ho Chi Minh - panoramio (1).jpg",
+  "w": 1600,
+  "want": "Ho Chi Minh City apartment buildings"
  }
 }
