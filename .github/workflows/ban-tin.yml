@@ -1,5 +1,5 @@
 # Sau mỗi bài bản tin mới: tải ảnh web có giấy phép tự do (Wikimedia Commons / Openverse),
-# tạo giọng đọc nam AI (vi-VN NamMinh), dựng lại trang rồi commit. Máy cloud viết bài bị chặn mạng nên phần này chạy ở đây.
+# tạo giọng đọc nam AI (VieNeu-TTS, giọng Hải Đăng), dựng lại trang rồi commit. Máy cloud viết bài bị chặn mạng nên phần này chạy ở đây.
 name: Ban tin - anh va giong doc
 
 on:
@@ -20,14 +20,18 @@ jobs:
   media:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120  # đổi giọng = đọc lại cả 9 bài; bình thường chỉ 1 bài
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: sudo apt-get install -y -qq ffmpeg >/dev/null || true
-      - run: pip install -q pillow edge-tts
+      - run: pip install -q pillow vieneu==3.9.1
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: vieneu-3.9.1
       - name: Dựng bản tin (tải ảnh + giọng đọc)
         run: python3 _tools/ban_tin.py build --fetch
       - name: Commit nếu có thay đổi

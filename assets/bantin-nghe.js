@@ -1,4 +1,4 @@
-/* Nghe bản tin – mp3 giọng nam AI (vi-VN NamMinh); chưa có mp3 thì dùng giọng đọc của trình duyệt (ưu tiên giọng nam) */
+/* Nghe bản tin – mp3 giọng nam AI (VieNeu-TTS, giọng Hải Đăng); chưa có mp3 thì dùng giọng đọc của trình duyệt (ưu tiên giọng nam) */
 (function () {
   var bars = document.querySelectorAll('.bt-listen');
   if (!bars.length) return;

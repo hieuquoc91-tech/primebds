@@ -26,7 +26,7 @@ Chuyên mục (`category`): `thi-truong`, `chinh-sach`, `ha-tang`, `tai-chinh`, 
   - Nếu muốn chọn chính xác 1 ảnh: WebSearch `site:commons.wikimedia.org <từ khóa>`, mở trang `File:` bằng WebFetch để xem mô tả + giấy phép, rồi ghi thêm `"commons": "File:Tên ảnh.jpg"` (vẫn giữ `"q"` để dự phòng). Không chọn ảnh có logo/thương hiệu sàn môi giới hoặc dự án của đơn vị khác, ảnh có người được nhận diện rõ, bản đồ, sơ đồ.
   - `"alt"`: 1 câu mô tả tiếng Việt đúng nội dung ảnh (sẽ hiện làm chú thích) — chỉ mô tả cái ảnh chắc chắn thể hiện, không gán ảnh minh họa là hiện trường sự kiện.
   - Máy viết bài không có mạng tải ảnh/giọng đọc: lúc `build` sẽ báo "GitHub Actions tự tải…" — bình thường, cứ push.
-- **Giọng đọc nam AI** (vi-VN NamMinh) tự tạo bằng GitHub Actions cho 9 bài mới nhất; trang có thanh "Nghe bài viết". Viết câu rõ ràng, tránh ký hiệu lạ để giọng đọc tự nhiên.
+- **Giọng đọc nam AI** (VieNeu-TTS, giọng Hải Đăng) tự tạo bằng GitHub Actions cho 9 bài mới nhất; trang có thanh "Nghe bài viết". Viết câu rõ ràng, tránh ký hiệu lạ để giọng đọc tự nhiên.
 - Không bịa số liệu, không phỏng đoán thành sự thật. Dự báo phải ghi của ai. Thiếu dữ kiện → chọn đề tài khác.
 - Không chính trị nhạy cảm, không bình luận về cá nhân/doanh nghiệp theo hướng bôi nhọ, không tin đồn, không "chắc chắn tăng giá", không hứa lợi nhuận.
 - Giọng: báo chí, trung lập, dễ hiểu; 600–1.100 từ (Điểm tin sáng có thể 500–800). Có ít nhất 2 mục `<h2>`; nên có bảng hoặc danh sách.

@@ -166,7 +166,7 @@ ANH_DB = os.path.join(ROOT, "_tools", "anh.json")
 AUD = os.path.join(IMG, "audio")
 AUD_DB = os.path.join(ROOT, "_tools", "audio.json")
 AUD_KEEP = 9          # chỉ giữ giọng đọc mp3 của 9 bài mới nhất (bài cũ dùng giọng trình duyệt)
-VOICE = "vi-VN-NamMinhNeural"
+VOICE = "Hải Đăng"    # giọng nam miền Bắc có sẵn của VieNeu-TTS v3 Turbo (Apache-2.0)
 UA = {"User-Agent": "PrimeBDS-news/1.0 (https://primebds.com; static news site)"}
 BAD_WORDS = re.compile(r"map|logo|diagram|flag|chart|coat.of.arms|seal|icon|banner|poster|plan\b|svg|location", re.I)
 OK_LIC = re.compile(r"^(cc[ -]?by(-sa)?[ -]?\d|cc0|public domain|pd|pdm|by|by-sa)", re.I)
@@ -334,6 +334,7 @@ def speak_norm(s):
          (r"\b([1-9])/([2-9])\b(?!/)", r"\1 phần \2"), (r"(\d)\s*%", r"\1 phần trăm"), (r"\btr\b", "triệu"),
          (r"\bPrimeBDS\b", "Prime B Đ S"), (r"→", ", "), (r"[•·|#*]", " "), (r"\s*\n\s*", "\n"), (r"[ \t]{2,}", " ")]
     s = html.unescape(s)
+    s = re.sub(r"\((\d{1,2}/\d{1,2}(?:/\d{4})?)\b", r"(ngày \1", s)  # "(24/12)" → đọc là ngày, không phải phân số
     for a, b in R: s = re.sub(a, b, s)
     return s.strip()
 
@@ -345,23 +346,26 @@ def speech_text(m):
     return speak_norm(txt)
 
 
+_tts = None
+
+
 def make_audio(m):
-    import asyncio, shutil, subprocess, edge_tts
+    """Đọc bài bằng VieNeu-TTS (chạy ngay trên máy, không gọi dịch vụ ngoài) → mp3; trả về số giây."""
+    global _tts
+    import subprocess
+    if _tts is None:  # nạp model 1 lần cho mọi bài
+        from vieneu import Vieneu
+        _tts = Vieneu()
     os.makedirs(AUD, exist_ok=True)
-    out = os.path.join(AUD, m["id"] + ".mp3"); tmp = out + ".tmp.mp3"
-    for k in range(4):  # dịch vụ giọng đọc đôi khi ngắt kết nối → thử lại
-        try:
-            asyncio.run(edge_tts.Communicate(speech_text(m), VOICE, rate="+6%").save(tmp)); break
-        except Exception:
-            if os.path.exists(tmp): os.remove(tmp)
-            if k == 3: raise
-            import time; time.sleep(8 * (k + 1))
-    if shutil.which("ffmpeg"):
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", tmp, "-ac", "1", "-ar", "24000", "-b:a", "40k", out], check=True)
-        os.remove(tmp); kbps = 40
-    else:
-        os.replace(tmp, out); kbps = 48
-    return round(os.path.getsize(out) * 8 / (kbps * 1000))
+    out = os.path.join(AUD, m["id"] + ".mp3"); wav = out + ".tmp.wav"; tmp = out + ".tmp.mp3"
+    try:
+        _tts.save(_tts.infer(speech_text(m), voice=VOICE), wav)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-af", "loudnorm=I=-18:TP=-2", "-ac", "1", "-ar", "24000", "-b:a", "40k", tmp], check=True)
+        os.replace(tmp, out)  # chỉ thay mp3 cũ khi bản mới đã xong
+    finally:
+        for f in (wav, tmp):
+            if os.path.exists(f): os.remove(f)
+    return round(os.path.getsize(out) * 8 / 40000)
 
 
 def resolve_audio(allm, fetch):
