@@ -167,6 +167,7 @@ AUD = os.path.join(IMG, "audio")
 AUD_DB = os.path.join(ROOT, "_tools", "audio.json")
 AUD_KEEP = 9          # chỉ giữ giọng đọc mp3 của 9 bài mới nhất (bài cũ dùng giọng trình duyệt)
 VOICE = "Hải Đăng"    # giọng nam miền Bắc có sẵn của VieNeu-TTS v3 Turbo (Apache-2.0)
+VOICE_FROM = "2026-12-25-1100"  # chạy thử: chỉ bài từ mốc này dùng VOICE; mp3 giọng cũ của bài trước đó giữ nguyên
 UA = {"User-Agent": "PrimeBDS-news/1.0 (https://primebds.com; static news site)"}
 BAD_WORDS = re.compile(r"map|logo|diagram|flag|chart|coat.of.arms|seal|icon|banner|poster|plan\b|svg|location", re.I)
 OK_LIC = re.compile(r"^(cc[ -]?by(-sa)?[ -]?\d|cc0|public domain|pd|pdm|by|by-sa)", re.I)
@@ -375,6 +376,7 @@ def resolve_audio(allm, fetch):
         if m["id"] not in keep:
             if os.path.isfile(f): os.remove(f)
             db.pop(m["id"], None); continue
+        if m["id"] < VOICE_FROM and m["id"] in db and os.path.isfile(f): continue
         sig = hashlib.md5((VOICE + speech_text(m)).encode()).hexdigest()[:12]
         if fetch and (not os.path.isfile(f) or db.get(m["id"], {}).get("sig") != sig):
             try:
