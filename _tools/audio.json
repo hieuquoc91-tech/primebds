@@ -30,5 +30,9 @@
  "2026-12-25-0700-diem-tin-sang-25-12-vanh-dai-3-thong-xe-28-12-o-to-xuong-can-gio-khong-qua-pha": {
   "sec": 337,
   "sig": "f17c84efd054"
+ },
+ "2026-12-25-1100-phi-tod-05-1-phan-tram-ban-nha-gan-ga-metro-tphcm-ai-nop-khi-nao": {
+  "sec": 344,
+  "sig": "230cc174919f"
  }
 }
