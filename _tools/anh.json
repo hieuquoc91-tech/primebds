@@ -911,6 +911,18 @@
   "w": 1600,
   "want": "File:Ho Chi Minh City, Nguyen Hue Street, 2020-01 CN-01.jpg"
  },
+ "2026-12-25-1600-mat-bang-ban-le-trung-tam-tphcm-293-usd-m2-tang-8-phan-tram-moi-nam-tam-tinh#1": {
+  "author": "Steffen Schmitz ( more photos )",
+  "file": "assets/bantin/anh/2026-12-25-1600-2-dong-khoi-street-ho-chi-minh-city-shops.jpg",
+  "h": 1170,
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City,_Vincom_Center,_2020-01_CN-01.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Ho Chi Minh City, Vincom Center, 2020-01 CN-01.jpg",
+  "w": 1600,
+  "want": "Dong Khoi Street Ho Chi Minh City shops"
+ },
  "2026-12-25-1600-mat-bang-ban-le-trung-tam-tphcm-293-usd-m2-tang-8-phan-tram-moi-nam-tam-tinh#2": {
   "author": "Ngô Trung",
   "file": "assets/bantin/anh/2026-12-25-1600-3-saigon-centre-shopping-mall-ho-chi-minh.jpg",
@@ -922,5 +934,17 @@
   "title": "File:Thương xá Tax.JPG",
   "w": 1600,
   "want": "Saigon Centre shopping mall Ho Chi Minh City"
+ },
+ "2026-12-26-1100-tphcm-5-cuc-tang-truong-27-trieu-dan-2050-nha-o-se-moc-o-dau#1": {
+  "author": "Xuanphuocle",
+  "file": "assets/bantin/anh/2026-12-26-1100-2-ho-chi-minh-city-metro-line-1-suoi-tien.jpg",
+  "h": 900,
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en/",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=158102034",
+  "src": "Wikimedia",
+  "title": "11-01-2025 Line 1 Ho Chi Minh City metro for Suoi Tien Terminal Station 1",
+  "w": 1600,
+  "want": "Ho Chi Minh City Metro Line 1 Suoi Tien station"
  }
 }
