@@ -958,5 +958,17 @@
   "title": "11-01-2025 Line 1 Ho Chi Minh City metro for Suoi Tien Terminal Station 1",
   "w": 1600,
   "want": "Ho Chi Minh City Metro Line 1 Suoi Tien station"
+ },
+ "2026-12-28-1100-metro-so-2-xong-tuong-vay-ga-pham-van-bach-thang-6-2027-ha-may-dao-ham#0": {
+  "author": "Vincent Guander Wang",
+  "file": "assets/bantin/anh/2026-12-28-1100-1-tunnel-boring-machine-metro-construction.jpg",
+  "h": 1200,
+  "license": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Taipei_MRT_Xinyi_Line_Tunnel_boring_machine.jpg",
+  "src": "Wikimedia Commons",
+  "title": "File:Taipei MRT Xinyi Line Tunnel boring machine.jpg",
+  "w": 1600,
+  "want": "tunnel boring machine metro construction"
  }
 }
