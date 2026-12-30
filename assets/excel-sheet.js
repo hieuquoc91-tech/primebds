@@ -196,6 +196,7 @@
       var done=function(){btn.disabled=false;btn.textContent=lbl;try{localStorage.setItem(KEY,'1');}catch(_){}unlock();
         var i=root.querySelector('#xl-s1 input[data-k=amount]');document.getElementById('xl').scrollIntoView({behavior:'smooth',block:'start'});
         setTimeout(function(){i.focus({preventScroll:true});i.select();},600);};
+      if(window.primeLead)window.primeLead(d);
       if(A.leadEndpoint){fetch(A.leadEndpoint,{method:'POST',mode:'no-cors',body:new URLSearchParams(d)}).then(done,done);}else done();
     });
   }

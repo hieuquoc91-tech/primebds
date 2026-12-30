@@ -149,6 +149,28 @@
     upd();
   }
 
+  /* ---- Báo ngay khi có khách đăng ký: số điện thoại đứng đầu tiêu đề email ----
+     Gửi thêm qua kênh "Thông báo truy cập" (visitEndpoint); Sheet khách và email cũ (leadEndpoint) giữ nguyên. */
+  window.primeLead = d => {
+    if (!A.visitEndpoint) return;
+    try {
+      const so = String(d.phone || "").replace(/[^\d+]/g, "").replace(/^\+?84(?=\d{9}$)/, "0");
+      const dep = so.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3");
+      const b = new URLSearchParams({
+        loai: "khach", phone: so, name: d.name || "", project: d.project || "",
+        page: location.pathname,
+        title: "☎ " + [dep, d.name, d.project].filter(Boolean).join(" · "),
+        utm: "KHÁCH ĐĂNG KÝ TƯ VẤN",
+        ref: [d.contactTime && "Gọi lại: " + d.contactTime, d.unit && "Loại căn: " + d.unit, d.budget && "Tài chính: " + d.budget,
+              d.purpose && "Mục đích: " + d.purpose, d.need && "Ghi chú: " + d.need].filter(Boolean).join(" | ").slice(0, 1000),
+        mobile: /Mobi|Android|iPhone/i.test(navigator.userAgent) ? "1" : "0",
+        screen: screen.width + "x" + screen.height
+      });
+      if (!(navigator.sendBeacon && navigator.sendBeacon(A.visitEndpoint, b)))
+        fetch(A.visitEndpoint, { method: "POST", mode: "no-cors", body: b, keepalive: true }).catch(() => {});
+    } catch (_) {}
+  };
+
   /* ---- Form đăng ký ---- */
   $$("form.form").forEach(form => form.addEventListener("submit", async e => {
     e.preventDefault();
@@ -162,6 +184,7 @@
     for (const [k, v] of fd.entries()) d[k] = d[k] ? d[k] + ", " + v : v;
     const btn = $("button[type=submit]", form), ok = $(".ok", form);
     btn.disabled = true; const label = btn.textContent; btn.textContent = "Đang gửi...";
+    window.primeLead(d);
     let sent = false;
     if (A.leadEndpoint) {
       try {

@@ -22,6 +22,7 @@ function doGet() {
 
 function doPost(e) {
   const p = (e && e.parameter) || {};
+  if (p.loai === "khach") return baoKhach_(p);
   const lock = LockService.getScriptLock();
   lock.tryLock(10000);
   try {
@@ -56,6 +57,26 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+  return ContentService.createTextOutput("ok");
+}
+
+/** Khách gửi form đăng ký: email riêng, số điện thoại đứng đầu, có nút gọi; không tính vào giới hạn 90 email/ngày. */
+function baoKhach_(p) {
+  const so = String(p.phone || "").replace(/[^\d+]/g, "").slice(0, 15);
+  const dep = so.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3");
+  const gio = Utilities.formatDate(new Date(), GIO_VN, "HH:mm dd/MM/yyyy");
+  const ten = String(p.name || "").slice(0, 80), duAn = String(p.project || "").slice(0, 80);
+  const link = "https://primebds.com" + (p.page || "/");
+  const an = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const dong = [["Họ tên", ten], ["Dự án", duAn]]
+    .concat(String(p.ref || "").split(" | ").filter(Boolean).map(s => ["", s]))
+    .concat([["Trang", link], ["Lúc", gio]]).map(x => (x[0] ? x[0] + ": " : "") + x[1]);
+  MailApp.sendEmail(nguoiNhan_(), "☎ " + dep + " · " + ten + " · " + duAn + " — KHÁCH ĐĂNG KÝ",
+    "SỐ ĐIỆN THOẠI: " + dep + "\n\n" + dong.join("\n"), {
+      htmlBody: '<p style="font-size:30px;font-weight:700;margin:0 0 14px"><a href="tel:' + an(so) + '">☎ ' + an(dep) + "</a></p>" +
+        '<p style="margin:0 0 16px;font-size:17px"><a href="https://zalo.me/' + an(so) + '">Nhắn Zalo cho khách</a></p>' +
+        '<p style="font-size:16px;line-height:1.6">' + dong.map(an).join("<br>") + "</p>"
+    });
   return ContentService.createTextOutput("ok");
 }
 

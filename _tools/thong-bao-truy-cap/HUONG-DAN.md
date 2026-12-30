@@ -25,3 +25,10 @@ Trên mỗi điện thoại/máy tính của bạn, mở **https://primebds.com/
 - Gmail giới hạn khoảng 100 email/ngày cho Apps Script: quá 90 lượt/ngày thì bạn nhận 1 email báo, các lượt sau chỉ ghi vào Sheet.
 - Muốn tắt: xoá URL trong `visitEndpoint` (để `""`).
 - Sửa `Code.gs` xong phải **Triển khai → Quản lý triển khai → ✎ → Phiên bản mới** thì mới có hiệu lực.
+
+## Khách đăng ký tư vấn
+
+Khi khách gửi form, web gửi thêm một tin qua kênh này; tiêu đề bắt đầu bằng ☎ và số điện thoại của khách.
+
+- `Code.gs` bản cũ vẫn báo được, tiêu đề dạng "Có người vào web: ☎ 0901 234 567 · Tên · Dự án (KHÁCH ĐĂNG KÝ TƯ VẤN)", nhưng ngày quá 90 lượt truy cập thì không gửi.
+- `Code.gs` bản mới gửi email riêng "☎ 0901 234 567 · Tên · Dự án — KHÁCH ĐĂNG KÝ", có nút bấm gọi và nhắn Zalo, không bị giới hạn 90 lượt. Muốn dùng: dán lại `Code.gs`, rồi **Triển khai → Quản lý triển khai → ✎ → Phiên bản mới** (giữ nguyên URL).
