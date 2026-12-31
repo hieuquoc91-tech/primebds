@@ -21,11 +21,12 @@ Chuyên mục (`category`): `thi-truong`, `chinh-sach`, `ha-tang`, `tai-chinh`, 
 
 ## 3. Viết (bản quyền & chính xác – bắt buộc)
 - **Viết lại hoàn toàn bằng lời của mình.** Không chép câu/đoạn của báo. Trích nguyên văn tối đa 1 câu ngắn (< 20 từ) trong ngoặc kép, ghi rõ ai nói/báo nào.
-- **Không dùng ảnh của báo, không dùng ảnh cũ trong `assets/img/`.** Mỗi bài khai báo 2–3 ảnh web có giấy phép tự do trong `"photos"` (xem mục 4): ảnh 1 làm ảnh bìa, các ảnh sau tự chèn vào thân bài trước mục `<h2>` thứ 2, thứ 3. GitHub Actions tự tìm/tải ảnh trên **Wikimedia Commons** (dự phòng **Openverse**), chỉ nhận giấy phép CC0 / Public domain / CC BY / CC BY-SA, tự ghi tác giả + giấy phép dưới ảnh, và **không dùng lại ảnh đã dùng ở bài khác**.
-  - Mỗi ảnh có `"q"`: từ khóa **tiếng Anh**, cụ thể đúng chủ đề (vd `"Long Thanh International Airport construction"`, `"Thu Thiem bridge"`, `"Ho Chi Minh City Metro Line 1"`, `"Bien Hoa Dong Nai"`, `"Vietnam dong banknotes"`, `"Ho Chi Minh City apartment buildings"`). Tránh từ khóa chung chung kiểu "real estate".
-  - Nếu muốn chọn chính xác 1 ảnh: WebSearch `site:commons.wikimedia.org <từ khóa>`, mở trang `File:` bằng WebFetch để xem mô tả + giấy phép, rồi ghi thêm `"commons": "File:Tên ảnh.jpg"` (vẫn giữ `"q"` để dự phòng). Không chọn ảnh có logo/thương hiệu sàn môi giới hoặc dự án của đơn vị khác, ảnh có người được nhận diện rõ, bản đồ, sơ đồ.
-  - `"alt"`: 1 câu mô tả tiếng Việt đúng nội dung ảnh (sẽ hiện làm chú thích) — chỉ mô tả cái ảnh chắc chắn thể hiện, không gán ảnh minh họa là hiện trường sự kiện.
-  - Máy viết bài không có mạng tải ảnh/giọng đọc: lúc `build` sẽ báo "GitHub Actions tự tải…" — bình thường, cứ push.
+- **Không dùng ảnh của báo, không dùng ảnh cũ trong `assets/img/`.** Bài nào cũng phải có **ảnh thật đúng nội dung** (không để bìa nền xanh): khai báo 2–3 ảnh trong `"photos"`; ảnh 1 làm ảnh bìa, các ảnh sau tự chèn trước mục `<h2>` thứ 2, thứ 3.
+  - **Chọn ảnh trong kho đã duyệt trước:** `python3 -c "import json;[print(x['title'],'|',x['alt'],'|',*x['tags']) for x in json.load(open('_tools/kho-anh.json'))]"`. Chép đúng `title` vào `"commons"` và `alt` vào `"alt"`. Chọn ảnh khớp địa điểm/chủ đề của bài, khác ảnh của 6 bài gần nhất (xem `"photos"` của các bài đó).
+  - Kho không có ảnh khớp: WebSearch `site:commons.wikimedia.org <từ khóa ngắn 2–4 từ>`, mở trang `File:` bằng WebFetch để xem mô tả + giấy phép (chỉ CC0 / Public domain / CC BY / CC BY-SA), ghi `"commons": "File:Tên ảnh.jpg"` kèm `"q"`; GitHub Actions tự tải và ghi tác giả + giấy phép. Không chọn bản đồ, sơ đồ, phối cảnh, tranh vẽ, ảnh nước ngoài cho tin trong nước, ảnh có logo sàn môi giới, ảnh có người nhận diện rõ.
+  - Luôn ghi `"q"` (từ khóa tiếng Anh đúng chủ đề, vd `"Ho Chi Minh City apartment buildings"`): nếu không tải được ảnh chỉ định, script tự lấy ảnh đúng chủ đề trong kho.
+  - `"alt"`: 1 câu mô tả tiếng Việt đúng cái ảnh thể hiện; không gán ảnh minh họa là hiện trường sự kiện.
+  - Máy viết bài không có mạng tải ảnh ngoài kho/giọng đọc: lúc `build` sẽ báo "GitHub Actions tự tải…" — bình thường, cứ push.
 - **Giọng đọc nam AI** (VieNeu-TTS, giọng Hải Đăng) tự tạo bằng GitHub Actions cho 9 bài mới nhất; trang có thanh "Nghe bài viết". Viết câu rõ ràng, tránh ký hiệu lạ để giọng đọc tự nhiên.
 - Không bịa số liệu, không phỏng đoán thành sự thật. Dự báo phải ghi của ai. Thiếu dữ kiện → chọn đề tài khác.
 - Không chính trị nhạy cảm, không bình luận về cá nhân/doanh nghiệp theo hướng bôi nhọ, không tin đồn, không "chắc chắn tăng giá", không hứa lợi nhuận.
@@ -46,7 +47,7 @@ Tạo **một** file `_tools/bai/<id>.html`, `id = yyyy-mm-dd-hhmm-slug` theo gi
   "slot": "sang",
   "published": "2026-12-06T07:00:00+07:00",
   "photos": [
-    {"q": "Ho Chi Minh City apartment buildings", "alt": "Các tòa căn hộ ở khu Đông TP.HCM"},
+    {"commons": "File:… (title trong _tools/kho-anh.json)", "q": "Ho Chi Minh City apartment buildings", "alt": "Các tòa căn hộ ở khu Đông TP.HCM"},
     {"q": "Long Thanh International Airport construction", "commons": "File:….jpg", "alt": "Công trường sân bay Long Thành"}
   ],
   "tags": ["từ khóa 1", "từ khóa 2"],

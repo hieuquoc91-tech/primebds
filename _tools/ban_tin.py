@@ -210,21 +210,6 @@ def commons_candidates(q=None, title=None):
     return out
 
 
-def openverse_candidates(q):
-    import urllib.parse
-    r = http_json("https://api.openverse.org/v1/images/?" + urllib.parse.urlencode(
-        dict(q=q, license_type="commercial", aspect_ratio="wide", size="large", page_size=20)))
-    out = []
-    for x in r.get("results", []):
-        lic = (x.get("license") or "").lower()
-        name = "CC0" if lic == "cc0" else "Public domain" if lic == "pdm" else f"CC {lic.upper()} {x.get('license_version') or ''}".strip()
-        out.append(dict(title=x.get("title") or q, w=x.get("width") or 0, h=x.get("height") or 0, mime="image/jpeg",
-                        dl=x["url"], page=x.get("foreign_landing_url") or x.get("url"), license=name,
-                        license_url=x.get("license_url", ""), nonfree=False,
-                        author=(x.get("creator") or "Không rõ tác giả")[:70], src=(x.get("source") or "Openverse").title()))
-    return out
-
-
 def good(c, used, strict=True):
     if c["nonfree"] or c["page"] in used or not OK_LIC.match(c["license"] or ""): return False
     if strict:
@@ -244,36 +229,76 @@ def download(c, out):
     return im.size
 
 
+# Kho ảnh thật đã duyệt bằng mắt (_tools/kho-anh.json, file trong assets/bantin/anh/kho-*.jpg): bài nào cũng có ảnh, không còn bìa nền xanh.
+KHO = jload(os.path.join(ROOT, "_tools", "kho-anh.json"), [])
+PHOTO_FROM = "2026-12-31-1100"  # bài từ mốc này luôn có ảnh thật; bài cũ giữ nguyên, không tìm lại (tìm lại mỗi lần dựng làm kho ảnh chặn lỗi 429)
+CHU_DE = {  # chủ đề → từ nhận biết trong từ khóa ảnh / tiêu đề / thẻ của bài
+    "metro": r"metro|đường sắt đô thị|\btod\b|nhà ga", "cao-toc": r"expressway|highway|viaduct|cao tốc|vành đai|đường trên cao|quốc lộ",
+    "cau": r"bridge|\bcầu (?!thủ|toàn|về|nhà|đầu)", "giao-thong": r"traffic|kẹt xe|ùn tắc|giao thông|đi lại",
+    "can-ho": r"apartment|condo|residential|high-rise|căn hộ|chung cư|cao tầng", "noxh": r"social housing|nhà ở xã hội|noxh",
+    "nha-pho": r"shophouse|street house|townhouse|alley|nhà phố|mặt tiền|mặt bằng|nhà trọ|hẻm", "xay-dung": r"construction|crane|xây dựng|thi công|khởi công|công trường",
+    "tien": r"banknote|money|\bbank|lãi suất|\bvay\b|ngân hàng|trả góp|tín dụng|\bthuế|\btiền\b", "phap-ly": r"government|city hall|assembly|\bluật|nghị quyết|nghị định|dự thảo|ubnd|sổ hồng|pháp lý",
+    "trung-tam": r"skyline|downtown|aerial|quận 1|trung tâm", "thu-thiem": r"thu thiem|thủ thiêm", "khu-dong": r"thu duc|thủ đức|thao dien|khu đông",
+    "binh-duong": r"binh duong|di an\b|bình dương|dĩ an|thuận an", "dong-nai": r"dong nai|bien hoa|long thanh|đồng nai|biên hòa|long thành",
+    "cong-nghiep": r"industrial|factory|warehouse|khu công nghiệp|nhà xưởng", "cang": r"container|\bport\b|\bcảng", "vung-ven": r"suburb|farmland|countryside|rice field|đất nền|nông nghiệp|thổ cư|vùng ven",
+    "bien": r"beach|can gio|vung tau|cần giờ|vũng tàu|nghỉ dưỡng", "ha-noi": r"hanoi|hà nội", "san-bay": r"airport|sân bay"}
+
+
+def chu_de(txt):
+    return {k for k, rx in CHU_DE.items() if re.search(rx, txt, re.I)}
+
+
+def anh_kho(m, p, db, trong_bai, bat_buoc):
+    """Chọn ảnh trong kho: đúng chủ đề trước, rồi tới ảnh lâu chưa dùng."""
+    muon = chu_de(f"{p.get('q', '')} {p.get('alt', '')}"); bai = chu_de(" ".join([m["title"], m["summary"]] + list(m.get("tags") or [])))
+    lan = {}                                                     # trang ảnh → bài gần nhất đã dùng
+    for k, v in db.items():
+        b = k.split("#")[0]
+        if b != m["id"]: lan[v["page"]] = max(lan.get(v["page"], ""), b)
+    bai_cu = sorted({k.split("#")[0] for k in db if k.split("#")[0] != m["id"]}, reverse=True)
+    gan, sat = set(bai_cu[:18]), set(bai_cu[:6])                 # 6 bài sát nhất: tránh lặp; 18 bài: trừ điểm
+    noi = {"ha-noi", "bien", "binh-duong", "dong-nai", "thu-thiem"}  # ảnh gắn địa danh: chỉ hợp khi bài nói tới nơi đó
+    ds = []
+    for x in KHO:
+        t = set(x["tags"]); cu = lan.get(x["page"], "")
+        if x["page"] in trong_bai or not os.path.isfile(os.path.join(ROOT, x["file"])): continue
+        lac = bool(t & noi) and not t & noi & (muon | bai) and "TP.HCM" not in x["alt"]
+        dung = bool(t & muon) and not lac
+        if not bat_buoc and not dung: continue
+        d = 3 * len(t & muon) + len(t & bai) - 2 * (cu in gan) - 4 * lac
+        ds.append((0 if dung and cu not in sat else 1 if dung else 2 if t & bai and not lac else 3, -d, cu, x["file"], x))
+    return min(ds, key=lambda z: z[:4])[4] if ds else None
+
+
 def resolve_photos(m, fetch):
     """Gắn m['_photos'] = [{file, alt, author, license, license_url, page, src, w, h}] cho các ảnh đã có / tải được."""
-    db = jload(ANH_DB, {}); res = []
+    db = jload(ANH_DB, {}); res = []; moi = m["id"] >= PHOTO_FROM
     used = {v["page"] for k, v in db.items() if not k.startswith(m["id"] + "#")}
-    for i, p in enumerate(m.get("photos") or []):
-        key = f"{m['id']}#{i}"; ent = db.get(key)
-        if ent and ent.get("want") != (p.get("commons") or p.get("q")): ent = None   # bài đổi ảnh → tìm lại
-        if not ent and fetch:
-            try:
-                cands = commons_candidates(title=p["commons"]) if p.get("commons") else []
-                pick = next((c for c in cands if good(c, used, strict=False)), None)
-                for q in ([p["q"]] if p.get("q") else []):
-                    if pick: break
-                    for getc in (commons_candidates, openverse_candidates):
-                        try: pick = next((c for c in getc(q) if good(c, used)), None)
-                        except Exception as x: print(f"   ! {getc.__name__}({q}): {x}")
-                        if pick: break
-                if pick:
-                    rel = f"assets/bantin/anh/{m['id'][:15]}-{i + 1}-{slugify(p.get('q') or pick['title'], 40)}.jpg"
-                    w, h = download(pick, os.path.join(ROOT, rel))
-                    ent = dict(file=rel, want=p.get("commons") or p.get("q"), w=w, h=h,
-                               **{k: pick[k] for k in ("title", "author", "license", "license_url", "page", "src")})
-                    db[key] = ent; used.add(pick["page"]); jsave(ANH_DB, db)
-                    print(f"   + ảnh {i + 1}: {pick['title']} ({pick['license']}, {pick['author']})")
-                else:
-                    print(f"   ! không tìm được ảnh tự do cho: {p}")
-            except Exception as x:
-                print(f"   ! lỗi tải ảnh {p}: {x}")
+    ds = list(m.get("photos") or []) or ([{}] if moi else [])
+    for i, p in enumerate(ds):
+        key = f"{m['id']}#{i}"; ent = db.get(key); want = p.get("commons") or p.get("q") or ""
+        if ent and ent.get("want") != want: ent = None   # bài đổi ảnh → tìm lại
+        if not ent and moi:
+            tk = next((x for x in KHO if p.get("commons") and x["title"] == p["commons"] and x["page"] not in {r["page"] for r in res}), None)
+            if tk: ent = dict({x: tk[x] for x in ("file", "title", "author", "license", "license_url", "page", "src", "w", "h", "alt")}, want=want)
+            elif fetch and p.get("commons"):             # ảnh người viết chỉ định đích danh trên Wikimedia Commons
+                try:
+                    pick = next((c for c in commons_candidates(title=p["commons"]) if good(c, used, strict=False)), None)
+                    if pick:
+                        rel = f"assets/bantin/anh/{m['id'][:15]}-{i + 1}-{slugify(p.get('q') or pick['title'], 40)}.jpg"
+                        w, h = download(pick, os.path.join(ROOT, rel))
+                        ent = dict(file=rel, want=want, w=w, h=h, **{k: pick[k] for k in ("title", "author", "license", "license_url", "page", "src")})
+                except Exception as x:
+                    print(f"   ! lỗi tải ảnh {p['commons']}: {x}")
+            if not ent:                                  # còn lại: kho ảnh đã duyệt; ảnh đầu (bìa) bắt buộc phải có
+                k = anh_kho(m, p, db, {r["page"] for r in res}, bat_buoc=not res)
+                if k: ent = dict({x: k[x] for x in ("file", "title", "author", "license", "license_url", "page", "src", "w", "h", "alt")}, want=want)
+            if ent and fetch:
+                db[key] = ent; used.add(ent["page"]); jsave(ANH_DB, db)
+                print(f"   + ảnh {i + 1}: {ent['title']} ({ent['license']}, {ent['author']})")
+            elif not ent: print(f"   · bỏ qua ảnh {i + 1}: kho chưa có ảnh đúng chủ đề “{want}”")
         if ent and os.path.isfile(os.path.join(ROOT, ent["file"])):
-            res.append(dict(ent, alt=p.get("alt") or m["title"]))
+            res.append(dict(ent, alt=ent.get("alt") or p.get("alt") or m["title"]))  # ảnh kho dùng mô tả đúng của chính ảnh đó
     m["_photos"] = res
 
 
